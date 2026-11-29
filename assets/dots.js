@@ -1,7 +1,11 @@
 // ── Dot-field background for yesd3v.github.io ───────────────────────
 // A grid of faint dots whose brightness follows slow drifting waves, so
 // soft "contour" bands roll across the page. The centre stays quiet so
-// text reads cleanly, and dots near the cursor light up a little.
+// text reads cleanly.
+// Interactive:
+//   • dots near the cursor light up and lean away from it
+//   • a click or tap sends a ripple ring across the field
+//   • hovering a button makes the dots around it glow
 // Usage: <canvas class="bg-dots" data-variant="home|page"></canvas>
 (function () {
     var canvas = document.querySelector(".bg-dots");
@@ -13,14 +17,19 @@
     };
     var cfg = VARIANTS[canvas.dataset.variant] || VARIANTS.page;
 
+    var HOVER_TARGETS = ".btn, .cta, .cta-ghost, .dock-item, .nav-links a, .back, .wordmark";
+    var POINTER_R = 170, PUSH = 7, MAX_A = .62, LEVELS = 24;
+
     var ctx = canvas.getContext("2d");
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var lowPower = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760;
+    var coarse = window.matchMedia("(pointer: coarse)").matches;
+    var lowPower = coarse || window.innerWidth <= 760;
     var minGap = lowPower ? 1000 / 30 : 0;
-    var LEVELS = 20;
 
-    var w = 0, h = 0, dots = [], buckets = [], raf = 0, last = 0, start = 0, running = false;
-    var mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
+    var w = 0, h = 0, dots = [], buckets = [], last = 0, start = 0, looping = false;
+    var mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, power: 0, target: 0 };
+    var hover = { el: null, rect: null, power: 0 };
+    var ripples = [];
 
     function rand(x, y) {
         var v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -60,7 +69,7 @@
                 });
             }
         }
-        if (!running) frame(performance.now());
+        wake();
     }
 
     function field(d, t) {
@@ -71,50 +80,108 @@
         return Math.pow(band, 4);
     }
 
+    function distToRect(x, y, r) {
+        var dx = Math.max(r.left - x, 0, x - r.right);
+        var dy = Math.max(r.top - y, 0, y - r.bottom);
+        return Math.sqrt(dx * dx + dy * dy);
+    }
+
     function frame(now) {
         if (!start) start = now;
-        if (minGap && now - last < minGap) { raf = requestAnimationFrame(frame); return; }
-        var slow = last && now - last > 40;
+        if (minGap && last && now - last < minGap) { requestAnimationFrame(frame); return; }
+        var dt = last ? Math.min(.1, (now - last) / 1000) : 1 / 60;
+        if (!lowPower && last && now - last > 40) minGap = 1000 / 30;
         last = now;
-        if (!lowPower && slow) minGap = 1000 / 30;
 
         var t = reduced ? 0 : (now / 1000) * cfg.speed;
         var fadeIn = reduced ? 1 : smooth(0, 1.1, (now - start) / 1000);
+        var ease = reduced ? 1 : 1 - Math.pow(.0005, dt);
 
-        var follow = reduced ? 1 : .12;
-        mouse.x += (mouse.tx - mouse.x) * follow;
-        mouse.y += (mouse.ty - mouse.y) * follow;
+        mouse.x += (mouse.tx - mouse.x) * ease;
+        mouse.y += (mouse.ty - mouse.y) * ease;
+        mouse.power += (mouse.target - mouse.power) * ease;
+        hover.power += ((hover.el ? 1 : 0) - hover.power) * ease;
+        if (hover.power < .01 && !hover.el) hover.rect = null;
+
+        for (var q = ripples.length - 1; q >= 0; q--) {
+            ripples[q].age += dt;
+            if (ripples[q].age > 1.6) ripples.splice(q, 1);
+        }
 
         for (var b = 0; b < LEVELS; b++) buckets[b] = [];
         for (var i = 0; i < dots.length; i++) {
             var d = dots[i];
+            var x = d.x, y = d.y;
             var a = cfg.base + (cfg.peak - cfg.base) * field(d, t);
             a += Math.sin(t * .8 + d.seed) * .006;
-            var md = Math.hypot(d.x - mouse.x, d.y - mouse.y);
-            if (md < 160) a += (1 - md / 160) * .16;
-            a *= d.mask * fadeIn;
+            a *= d.mask;
+
+            // Cursor: glow and push away
+            if (mouse.power > .01) {
+                var mx = d.x - mouse.x, my = d.y - mouse.y;
+                var md = Math.sqrt(mx * mx + my * my);
+                if (md < POINTER_R) {
+                    var k = (1 - md / POINTER_R);
+                    k = k * k * mouse.power;
+                    a += k * .3;
+                    if (md > .1) { x += mx / md * k * PUSH; y += my / md * k * PUSH; }
+                }
+            }
+
+            // Hovered button: a halo of brighter dots around it
+            if (hover.rect && hover.power > .01) {
+                var hd = distToRect(d.x, d.y, hover.rect);
+                if (hd < 90) a += (1 - hd / 90) * (1 - hd / 90) * .34 * hover.power;
+            }
+
+            // Ripples: a bright ring that travels outwards and fades
+            for (var p = 0; p < ripples.length; p++) {
+                var rp = ripples[p];
+                var rx = d.x - rp.x, ry = d.y - rp.y;
+                var rd = Math.sqrt(rx * rx + ry * ry);
+                var ring = rp.age * 520;
+                var off = Math.abs(rd - ring);
+                if (off < 56) {
+                    var s = (1 - off / 56) * (1 - rp.age / 1.6);
+                    a += s * .62;
+                    if (rd > .1) { x += rx / rd * s * 5; y += ry / rd * s * 5; }
+                }
+            }
+
+            a *= fadeIn;
             if (a < .012) continue;
-            var lvl = Math.min(LEVELS - 1, Math.floor(a / .42 * LEVELS));
-            buckets[lvl].push(d);
+            var lvl = Math.min(LEVELS - 1, Math.floor(a / MAX_A * LEVELS));
+            buckets[lvl].push(x, y);
         }
 
         ctx.clearRect(0, 0, w, h);
         for (var l = 0; l < LEVELS; l++) {
             var list = buckets[l];
             if (!list.length) continue;
-            var alpha = (l + .5) / LEVELS * .42;
-            var rad = .7 + alpha * 1.2;
+            var alpha = (l + .5) / LEVELS * MAX_A;
+            var rad = .7 + alpha * 1.3;
             ctx.fillStyle = "rgba(255,255,255," + alpha.toFixed(3) + ")";
             ctx.beginPath();
-            for (var k = 0; k < list.length; k++) {
-                ctx.moveTo(list[k].x + rad, list[k].y);
-                ctx.arc(list[k].x, list[k].y, rad, 0, 6.2832);
+            for (var n = 0; n < list.length; n += 2) {
+                ctx.moveTo(list[n] + rad, list[n + 1]);
+                ctx.arc(list[n], list[n + 1], rad, 0, 6.2832);
             }
             ctx.fill();
         }
 
-        running = !reduced && !document.hidden;
-        if (running || (!reduced && fadeIn < 1)) raf = requestAnimationFrame(frame);
+        // Keep animating while anything is moving; with reduced motion, stop
+        // once the cursor glow, hover halo and ripples have settled.
+        var busy = ripples.length || Math.abs(mouse.target - mouse.power) > .01 ||
+                   Math.abs((hover.el ? 1 : 0) - hover.power) > .01;
+        looping = !document.hidden && (!reduced || busy || fadeIn < 1);
+        if (looping) requestAnimationFrame(frame);
+    }
+
+    function wake() {
+        if (looping) return;
+        looping = true;
+        last = 0;
+        requestAnimationFrame(frame);
     }
 
     var resizeTimer;
@@ -123,22 +190,41 @@
         resizeTimer = setTimeout(layout, 120);
     }, { passive: true });
 
-    if (!lowPower) {
-        window.addEventListener("pointermove", function (e) {
-            mouse.tx = e.clientX;
-            mouse.ty = e.clientY;
-            if (reduced) frame(performance.now());
-        }, { passive: true });
-        document.addEventListener("pointerleave", function () {
-            mouse.tx = mouse.ty = -1e4;
-        });
-    }
+    window.addEventListener("scroll", function () {
+        if (hover.el) hover.rect = hover.el.getBoundingClientRect();
+    }, { passive: true });
+
+    window.addEventListener("pointermove", function (e) {
+        if (e.pointerType === "touch") return;
+        if (mouse.target === 0) { mouse.x = e.clientX; mouse.y = e.clientY; }
+        mouse.tx = e.clientX;
+        mouse.ty = e.clientY;
+        mouse.target = 1;
+        if (reduced) { mouse.x = mouse.tx; mouse.y = mouse.ty; }
+        wake();
+    }, { passive: true });
+
+    document.addEventListener("mouseout", function (e) {
+        if (!e.relatedTarget) { mouse.target = 0; wake(); }
+    });
+
+    window.addEventListener("pointerdown", function (e) {
+        if (reduced) return;
+        ripples.push({ x: e.clientX, y: e.clientY, age: 0 });
+        if (ripples.length > 4) ripples.shift();
+        wake();
+    }, { passive: true });
+
+    document.addEventListener("pointerover", function (e) {
+        var el = e.target.closest && e.target.closest(HOVER_TARGETS);
+        if (el === hover.el) return;
+        hover.el = el;
+        if (el) hover.rect = el.getBoundingClientRect();
+        wake();
+    }, { passive: true });
 
     document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && !running && !reduced) {
-            last = 0;
-            raf = requestAnimationFrame(frame);
-        }
+        if (!document.hidden) wake();
     });
 
     layout();
