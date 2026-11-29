@@ -43,15 +43,16 @@
     updateThumb();
 })();
 
-// Background video: keep it still for reduced-motion users
+// Button spotlight: a soft light follows the cursor inside .btn elements
 (function () {
-    var video = document.querySelector(".bg-video");
-    if (!video) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        video.removeAttribute("autoplay");
-        video.pause();
-    }
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    document.addEventListener("pointermove", function (e) {
+        var btn = e.target.closest && e.target.closest(".btn, .cta, .cta-ghost");
+        if (!btn) return;
+        var r = btn.getBoundingClientRect();
+        btn.style.setProperty("--spot-x", (e.clientX - r.left) + "px");
+        btn.style.setProperty("--spot-y", (e.clientY - r.top) + "px");
+    }, { passive: true });
 })();
 
 // Footer year

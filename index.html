@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#030303">
+    <meta name="theme-color" content="#080808">
 
     <title>YesHub</title>
 
@@ -29,7 +29,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
     <link rel="stylesheet" href="/assets/site.css">
 
     <style>
@@ -968,16 +968,164 @@
                 min-width: 92px;
             }
         }
+
+        /* ── Charcoal theme: flat surfaces, crisp borders, no white glow ── */
+
+        .hero h1 { letter-spacing: -.035em; }
+
+        .hero h1 .dim {
+            background:
+                linear-gradient(110deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%),
+                linear-gradient(180deg, #6a6a6a 0%, #3a3a3a 120%);
+            background-size: 250% 100%, 100% 100%;
+            background-repeat: no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .hero h1 .bright {
+            color: #e2e2e2;
+            text-shadow: none;
+        }
+
+        .cta,
+        .cta-ghost {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            height: 52px;
+            font-weight: 500;
+            border-radius: 8px;
+            border: 2px solid var(--border-strong);
+            background: var(--surface);
+            box-shadow: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            transition: color .22s var(--ease), border-color .24s var(--ease), background-color .24s var(--ease), scale .16s var(--ease), translate .16s var(--ease);
+        }
+
+        .cta {
+            padding: 0 8px 0 22px;
+            color: var(--text);
+            border-color: #3a3a3a;
+            background: #141414;
+        }
+
+        .cta-ghost { color: #9a9a9a; }
+
+        .cta-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: #1c1c1c;
+            border: 1.5px solid var(--border-strong);
+            color: var(--text);
+        }
+
+        .cta::before,
+        .cta-ghost::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(120px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(255,255,255,.07), rgba(255,255,255,.025) 45%, transparent 72%);
+            opacity: 0;
+            transition: opacity .32s ease;
+        }
+
+        .cta:hover,
+        .cta-ghost:hover {
+            transform: none;
+            color: var(--text);
+            border-color: var(--border-hover);
+            background-color: var(--surface-hover);
+            box-shadow: none;
+        }
+
+        .cta-ghost:hover { border-color: rgba(88,101,242,.5); }
+
+        .cta:hover::before,
+        .cta-ghost:hover::before { opacity: 1; transition-duration: .1s; }
+
+        .cta:active,
+        .cta-ghost:active { scale: .985; translate: 0 1px; }
+
+        .dock-item {
+            border-radius: 10px;
+            background: #111;
+            border: 2px solid var(--border-strong);
+        }
+
+        .dock-item img { border-radius: 8px; }
+
+        .dock-item:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 12px 26px rgba(0,0,0,.6);
+        }
+
+        .dock-item[data-tip]::after {
+            font-weight: 500;
+            background: #111;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 6px;
+        }
+
+        .hero-art::before { background: radial-gradient(closest-side, rgba(255,255,255,.05), transparent); }
+
+        .stack-card {
+            border: 2px solid var(--border-strong);
+            box-shadow: 0 30px 80px rgba(0,0,0,.75);
+        }
+
+        .stack-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 30px 80px rgba(0,0,0,.75);
+        }
+
+        .scroll-line::after {
+            background: linear-gradient(to bottom, transparent, #9a9a9a);
+            box-shadow: none;
+        }
+
+        .featured:hover,
+        a.app-card:hover,
+        .script-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 30px 70px rgba(0,0,0,.6);
+        }
+
+        .featured-art { border-right-width: 1.5px; }
+
+        .app-card::before {
+            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.035), transparent 45%);
+        }
+
+        .app-icon {
+            border-radius: 14px;
+            border-width: 2px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.6);
+        }
+
+        .community-card::after { background: radial-gradient(closest-side, rgba(var(--c), .1), transparent); }
+
+        .community-card:hover {
+            border-color: rgba(var(--c), .4);
+            box-shadow: 0 26px 60px rgba(0,0,0,.55);
+        }
+
+        .community-card:not(.discord):not(.scriptblox):hover { border-color: var(--border-hover); }
+
+        .community-icon { border-radius: 10px; }
+
+        .script-views,
+        .script-badge { border-radius: 6px; }
     </style>
 </head>
 
 <body>
 
     <div class="bg" aria-hidden="true">
-        <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/assets/topography-poster.jpg">
-            <source src="/assets/topography-loop.mp4" type="video/mp4">
-        </video>
-        <div class="bg-noise"></div>
+        <canvas class="bg-dots" data-variant="home"></canvas>
     </div>
 
     <div id="custom-scrollbar" aria-hidden="true">
@@ -1221,6 +1369,7 @@
         </div>
     </footer>
 
+    <script src="/assets/dots.js"></script>
     <script src="/assets/site.js"></script>
     <script>
         // ── Card spotlight follows the cursor ───────────────────────

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#030303">
+    <meta name="theme-color" content="#080808">
 
     <title>Yex Executor</title>
 
@@ -30,7 +30,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
     <link rel="stylesheet" href="/assets/site.css">
 
     <style>
@@ -94,10 +94,7 @@
 <body>
 
     <div class="bg" aria-hidden="true">
-        <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="/assets/topography-poster.jpg">
-            <source src="/assets/topography-loop.mp4" type="video/mp4">
-        </video>
-        <div class="bg-noise"></div>
+        <canvas class="bg-dots" data-variant="page"></canvas>
     </div>
 
     <div id="custom-scrollbar" aria-hidden="true">
@@ -174,6 +171,7 @@
         </div>
     </footer>
 
+    <script src="/assets/dots.js"></script>
     <script src="/assets/site.js"></script>
     <script>
         loadDownloadCount(
