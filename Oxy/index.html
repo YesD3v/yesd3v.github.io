@@ -9,7 +9,7 @@
     <title>Oxy</title>
 
     <meta name="oxy-target" content="https://archlinux.tail56756a.ts.net/">
-    <meta http-equiv="refresh" content="3;url=https://archlinux.tail56756a.ts.net/">
+    <noscript><meta http-equiv="refresh" content="3;url=https://archlinux.tail56756a.ts.net/"></noscript>
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232B2B2B'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%23fff' stroke-width='18' stroke-linecap='round' stroke-dasharray='168 46' transform='rotate(-20 64 64)'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23fff'/%3E%3C/svg%3E">
 
@@ -88,24 +88,126 @@
             font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
+        /* Server can't be reached: the mark stops and the message fades in under it. */
+        .stage { display: grid; justify-items: center; text-align: center; padding: 24px; }
+        body.down .mark { animation: none; opacity: .28; transition: opacity .4s; }
+        body.down .mark .ring { animation: none; transform: rotate(-20deg); }
+        body.down.checking .mark { opacity: .7; }
+        body.checking .mark .ring { animation: spin 1.1s cubic-bezier(.5, .1, .5, .9) infinite; }
+
+        .down-msg {
+            display: none;
+            margin-top: 26px;
+            max-width: 340px;
+            font: 400 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #8f8f8f;
+        }
+        body.down .down-msg { display: block; animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; }
+        .down-msg h1 { font-size: 17px; font-weight: 600; color: #f2f2f2; letter-spacing: -.01em; margin-bottom: 6px; }
+        .down-msg .row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 22px; }
+        .down-msg button {
+            appearance: none;
+            font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #f2f2f2;
+            background: #1a1a1a;
+            border: 1px solid #2e2e2e;
+            border-radius: 8px;
+            padding: 8px 18px;
+            cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+        .down-msg button:hover { background: #222; border-color: #3d3d3d; }
+        .down-msg button:disabled { opacity: .5; cursor: default; }
+        .down-msg button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .down-msg .next { font-size: 12px; color: #5c5c5c; font-variant-numeric: tabular-nums; }
+        .down-msg .why { margin-top: 18px; font: 500 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: #4a4a4a; letter-spacing: .02em; }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: none; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .mark .ring { animation: none; transform: rotate(-20deg); }
+            .mark .ring, body.checking .mark .ring { animation: none; transform: rotate(-20deg); }
+            body.down .down-msg { animation: none; }
         }
     </style>
 </head>
 
 <body>
-    <svg class="mark" viewBox="18 18 92 92" role="img" aria-label="Redirecting to Oxy">
-        <circle class="ring" cx="64" cy="64" r="34" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-dasharray="168 46"/>
-        <circle cx="64" cy="64" r="9" fill="currentColor"/>
-    </svg>
+    <main class="stage">
+        <svg class="mark" viewBox="18 18 92 92" role="img" aria-label="Redirecting to Oxy">
+            <circle class="ring" cx="64" cy="64" r="34" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-dasharray="168 46"/>
+            <circle cx="64" cy="64" r="9" fill="currentColor"/>
+        </svg>
+
+        <div class="down-msg" role="status" aria-live="polite">
+            <h1>The Oxy server couldn't be reached</h1>
+            <p>It's offline or restarting right now. It usually comes back on its own within a few minutes, and this page will take you there once it does.</p>
+            <div class="row">
+                <button type="button" id="retry">Try again</button>
+                <span class="next" id="next"></span>
+            </div>
+            <p class="why" id="why"></p>
+        </div>
+    </main>
 
     <noscript><a href="https://archlinux.tail56756a.ts.net/">Continue to Oxy</a></noscript>
 
     <script>
         (function () {
             var target = document.querySelector('meta[name="oxy-target"]').content;
-            setTimeout(function () { location.replace(target); }, 650);
+            var body = document.body, retry = document.getElementById("retry"),
+                next = document.getElementById("next"), why = document.getElementById("why");
+            var WAIT = 15, timer = null, left = 0;
+
+            // Asks the server's /api/ping before redirecting. Anything but its own answer (no connection, a timeout,
+            // a 403, Tailscale's 502 while Oxy is down...) means it can't be reached.
+            function ping() {
+                var ctl = "AbortController" in window ? new AbortController() : null;
+                var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+                return fetch(target + "api/ping", { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+                    .then(function (r) {
+                        if (!r.ok) throw new Error("Error " + r.status);
+                        return r.json().then(function (j) { if (!j || j.oxy !== true) throw new Error("Unexpected answer"); });
+                    })
+                    .catch(function (e) {
+                        throw new Error(e && e.name === "AbortError" ? "Timed out" : e && /^(Error \d+|Unexpected)/.test(e.message) ? e.message : "No answer");
+                    })
+                    .finally(function () { clearTimeout(stop); });
+            }
+
+            function check(first) {
+                clearInterval(timer);
+                retry.disabled = true;
+                next.textContent = "Checking\u2026";
+                if (!first) body.classList.add("checking");
+                var started = Date.now();
+                ping().then(function () {
+                    // Keeps the mark up for at least 650 ms, as before, so the redirect never flashes.
+                    setTimeout(function () { location.replace(target); }, Math.max(0, 650 - (Date.now() - started)));
+                }, function (e) {
+                    body.classList.remove("checking");
+                    body.classList.add("down");
+                    document.title = "Oxy \u00b7 Can't reach the server";
+                    why.textContent = e.message;
+                    retry.disabled = false;
+                    countdown();
+                });
+            }
+
+            function countdown() {
+                left = WAIT;
+                next.textContent = "Checking again in " + left + "s";
+                timer = setInterval(function () {
+                    left--;
+                    if (left <= 0) return check(false);
+                    next.textContent = "Checking again in " + left + "s";
+                }, 1000);
+            }
+
+            retry.addEventListener("click", function () { check(false); });
+            check(true);
         })();
     </script>
 </body>
