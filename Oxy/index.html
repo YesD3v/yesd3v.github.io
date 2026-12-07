@@ -3,21 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080808">
+    <meta name="theme-color" content="#2B2B2B">
     <meta name="robots" content="noindex">
 
     <title>Oxy</title>
 
-    <!-- Where /Oxy sends people: the Oxy app on Replit -->
     <meta name="oxy-target" content="https://archlinux.tail56756a.ts.net/">
     <meta http-equiv="refresh" content="3;url=https://archlinux.tail56756a.ts.net/">
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232B2B2B'/%3E%3Ccircle cx='64' cy='64' r='34' fill='none' stroke='%23fff' stroke-width='18' stroke-linecap='round' stroke-dasharray='168 46' transform='rotate(-20 64 64)'/%3E%3Ccircle cx='64' cy='64' r='9' fill='%23fff'/%3E%3C/svg%3E">
 
+    <link rel="icon" type="image/png" sizes="1200x1200" href="https://yesd3v.github.io/Oxy/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://yesd3v.github.io/Oxy/apple-touch-icon.png">
+    <meta name="description" content="Oxy and Oxidized by yes.dev">
+    <meta itemprop="name" content="Oxy">
+    <meta itemprop="image" content="https://yesd3v.github.io/Oxy/icon.png">
+
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="yes.dev">
     <meta property="og:url" content="https://yesd3v.github.io/Oxy">
     <meta property="og:title" content="Oxy">
     <meta property="og:description" content="Oxy and Oxidized by yes.dev">
+    <meta property="og:image" content="https://yesd3v.github.io/Oxy/banner.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Oxy, a lightweight extension for your browser">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Oxy">
+    <meta name="twitter:description" content="Oxy and Oxidized by yes.dev">
+    <meta name="twitter:image" content="https://yesd3v.github.io/Oxy/banner.png">
+    <meta name="twitter:image:alt" content="Oxy, a lightweight extension for your browser">
 
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -88,7 +105,6 @@
     <script>
         (function () {
             var target = document.querySelector('meta[name="oxy-target"]').content;
-            // Short pause so the mark is seen, then replace (back button skips this page)
             setTimeout(function () { location.replace(target); }, 650);
         })();
     </script>
