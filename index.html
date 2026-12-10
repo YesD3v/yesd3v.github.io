@@ -363,6 +363,12 @@
 
         .featured:hover .featured-art img { transform: scale(1.04); }
 
+        .featured-oxy { margin-top: 18px; }
+
+        /* Oxy's banner has its wordmark spread wide, so it fits inside instead of being cropped. */
+        .featured-oxy .featured-art { background: #2b2b2b; }
+        .featured-oxy .featured-art img { object-fit: contain; }
+
         .featured-body {
             display: flex;
             flex-direction: column;
@@ -1244,6 +1250,7 @@
                 </div>
 
                 <nav class="dock reveal" style="--i:4" aria-label="Apps">
+                    <a class="dock-item" href="/Oxy" data-tip="Oxy"><img src="/assets/Oxy.png" alt="Oxy"></a>
                     <a class="dock-item" href="/yesify-desktop" data-tip="Yesify Desktop"><img src="/assets/Yesify-Desktop.png" alt="Yesify Desktop"></a>
                     <a class="dock-item inset" href="/yesify" data-tip="Yesify"><img src="/assets/Yesify.png" alt="Yesify"></a>
                     <a class="dock-item inset" href="/yex" data-tip="Yex Executor"><img src="/assets/Yex.png" alt="Yex Executor"></a>
@@ -1281,6 +1288,27 @@
                     <p>Free native music player for Windows. Paste a Spotify link and play.</p>
                     <span class="btn btn-primary">
                         Get Yesify Desktop
+                        <svg class="icon"><use href="#i-arrow"/></svg>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Featured: Oxy (/Oxy sends visitors on to the Oxy site) -->
+            <a class="panel featured featured-oxy reveal" style="--i:7" href="/Oxy">
+                <div class="featured-art">
+                    <img src="/assets/Oxy-Banner.png" alt="Oxy, a lightweight extension for your browser" loading="lazy">
+                </div>
+                <div class="featured-body">
+                    <div class="featured-title">
+                        <div class="app-icon"><img src="/assets/Oxy.png" alt=""></div>
+                        <div>
+                            <h3>Oxy</h3>
+                            <span>Browser extension</span>
+                        </div>
+                    </div>
+                    <p>VPN, cleaner and an AI agent in one small window, plus Oxidized, a proxy with its own browser.</p>
+                    <span class="btn btn-primary">
+                        Open Oxy
                         <svg class="icon"><use href="#i-arrow"/></svg>
                     </span>
                 </div>

@@ -61,6 +61,53 @@
     if (el) el.textContent = new Date().getFullYear();
 })();
 
+// Scroll reveal, on every page: blocks rise in as they come into view. Anything already on screen when the page
+// opens plays right away. Uses `translate` through the Web Animations API, so hover effects keep working, and
+// clears itself afterwards. Skipped when the visitor asked for less motion.
+(function () {
+    if (!("IntersectionObserver" in window) || !Element.prototype.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The Yesify Desktop page has its own .reveal (an `in` class): leave its blocks alone and only add to them.
+    var own = !document.querySelector('link[href="/assets/site.css"]');
+    var WHAT = (own ? "" : ".reveal, ") + ".section-head, .community-card, .script-card:not(.skeleton), .scripts-status, " +
+        ".section-title, .feature, .steps > li, .help, .footer .wrap, footer > .wrap, [data-scroll-reveal]";
+    var seen = new WeakSet();
+
+    var io = new IntersectionObserver(function (entries) {
+        var n = 0;
+        entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            io.unobserve(en.target);
+            show(en.target, n++);
+        });
+    }, { threshold: .08 });
+
+    function show(el, n) {
+        el.style.opacity = "";
+        var a = el.animate([{ opacity: 0, translate: "0 26px" }, { opacity: 1, translate: "0 0" }],
+            { duration: 750, delay: Math.min(n, 6) * 75, easing: "cubic-bezier(.16, 1, .3, 1)", fill: "backwards" });
+        if (el.classList.contains("reveal")) { el.style.opacity = "1"; el.style.translate = "none"; }
+        a.onfinish = function () { a.cancel(); };
+    }
+
+    function watch(root) {
+        root.querySelectorAll(WHAT).forEach(function (el) {
+            if (seen.has(el)) return;
+            // A block inside one that's already revealing moves with it.
+            if (!el.classList.contains("reveal") && el.parentElement && el.parentElement.closest(".reveal.panel")) return;
+            seen.add(el);
+            el.style.animation = "none";
+            el.style.opacity = "0";
+            io.observe(el);
+        });
+    }
+    watch(document);
+
+    // Scripts load later, from ScriptBlox.
+    var grid = document.getElementById("scriptsGrid");
+    if (grid) new MutationObserver(function () { watch(grid); }).observe(grid, { childList: true });
+})();
+
 // Download counter: sums GitHub release asset downloads matching `match` (from one releases API URL,
 // or several) and reveals the #dlChip element once the number is known.
 async function loadDownloadCount(apiUrl, match) {

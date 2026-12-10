@@ -735,7 +735,9 @@ code {
     color: var(--text);
 }
 
-/* ── Reveal on load ─────────────────────────────────────────────── */
+/* ── Reveal ─────────────────────────────────────────────────────── */
+
+/* On load without JavaScript. With it, site.js takes over and reveals on scroll instead. */
 
 /* Uses `translate` (not `transform`) so hover transforms still apply. */
 .reveal {
