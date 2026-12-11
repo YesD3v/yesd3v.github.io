@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#070807">
 
     <title>Yesify Desktop - Free Native Music Player for Windows</title>
 
@@ -35,27 +35,28 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 
     <style>
-        /* The app's own look: a blurred, vivid version of the artwork behind everything, frosted glass
-           panels on top, white accents and translucent white text. */
+        /* Liner-style: near black, one soft glow in the colors of whatever the preview shows, a big app window
+           in 3D, and thick bands of the same colors flowing around the edges of the page and the window. */
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
             --text: #fff;
-            --subtle: rgba(255, 255, 255, .70);
-            --faint: rgba(255, 255, 255, .50);
-            --glass: rgba(16, 16, 22, .35);
-            --glass-strong: rgba(16, 16, 22, .55);
-            --raised: rgba(255, 255, 255, .12);
-            --hover: rgba(255, 255, 255, .18);
-            --border: rgba(255, 255, 255, .14);
-            --border-strong: rgba(255, 255, 255, .28);
-            --radius: 14px;
+            --subtle: rgba(255, 255, 255, .68);
+            --faint: rgba(255, 255, 255, .46);
+            --panel: rgba(255, 255, 255, .045);
+            --panel-strong: rgba(255, 255, 255, .07);
+            --raised: rgba(255, 255, 255, .09);
+            --hover: rgba(255, 255, 255, .14);
+            --border: rgba(255, 255, 255, .09);
+            --border-strong: rgba(255, 255, 255, .18);
+            --radius: 16px;
             --ease: cubic-bezier(.2, .7, .2, 1);
             --font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-            /* backdrop palette (changes like the artwork of a new song) */
-            --a: #c0123a;
-            --b: #5b0f3f;
-            --c: #2a1260;
+            /* the preview's colors (set by the script as it switches) */
+            --accent: #f9a4a4;
+            --a: #e0303a;
+            --b: #7a0a14;
+            --c: #3a0610;
             color-scheme: dark;
         }
 
@@ -67,7 +68,7 @@
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            background: #12060c;
+            background: #070807;
             color: var(--text);
             font-family: var(--font);
             font-size: 15px;
@@ -77,52 +78,34 @@
         }
 
         [hidden] { display: none !important; }
-        ::selection { background: rgba(255, 255, 255, .9); color: #000; }
+        ::selection { background: var(--accent); color: #000; }
         a { color: inherit; }
         img { display: block; max-width: 100%; }
-        :focus-visible { outline: 2px solid rgba(255, 255, 255, .85); outline-offset: 3px; border-radius: 8px; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 
         .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .mark { display: block; fill: #fff; }
 
-        /* ── Backdrop: blurred colour from the "artwork", tinted and darkened like the app ───────────── */
+        /* ── Backdrop: a dark page with the preview's colors glowing up from behind it ─────────────── */
 
-        .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #12060c; }
-        .backdrop .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(90px);
-            opacity: .85;
-            transition: background 2.4s var(--ease);
-            will-change: transform;
+        .backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: #070807; }
+        .backdrop .glow {
+            position: absolute; border-radius: 50%; filter: blur(110px); will-change: transform;
+            transition: background 1.6s var(--ease);
         }
-        .blob.b1 { width: 70vmax; height: 70vmax; left: -18vmax; top: -24vmax; background: var(--a); animation: float1 26s var(--ease) infinite alternate; }
-        .blob.b2 { width: 60vmax; height: 60vmax; right: -20vmax; top: 10vh; background: var(--b); animation: float2 30s var(--ease) infinite alternate; }
-        .blob.b3 { width: 55vmax; height: 55vmax; left: 20vw; bottom: -30vmax; background: var(--c); animation: float3 34s var(--ease) infinite alternate; }
-        .backdrop::after {
-            /* keeps white text readable on bright artwork, like the app's overlay */
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .55) 60%, rgba(0, 0, 0, .72));
-        }
+        .glow.g1 { width: 80vw; height: 60vh; left: 10vw; top: 38vh; background: var(--b); opacity: .55; animation: drift1 24s ease-in-out infinite alternate; }
+        .glow.g2 { width: 50vw; height: 50vh; left: -14vw; top: -18vh; background: var(--c); opacity: .5; animation: drift2 30s ease-in-out infinite alternate; }
+        .glow.g3 { width: 46vw; height: 46vh; right: -12vw; top: 4vh; background: var(--c); opacity: .35; animation: drift1 34s ease-in-out infinite alternate-reverse; }
+        .backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, transparent 30%, rgba(4, 5, 4, .75) 100%); }
         .noise {
-            position: absolute; inset: 0; z-index: 1; opacity: .06; mix-blend-mode: overlay;
+            position: absolute; inset: 0; z-index: 1; opacity: .05; mix-blend-mode: overlay;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
         }
-        @keyframes float1 { to { transform: translate3d(8vw, 6vh, 0) scale(1.08); } }
-        @keyframes float2 { to { transform: translate3d(-10vw, 8vh, 0) scale(.94); } }
-        @keyframes float3 { to { transform: translate3d(6vw, -10vh, 0) scale(1.1); } }
+        @keyframes drift1 { to { transform: translate3d(6vw, -4vh, 0) scale(1.08); } }
+        @keyframes drift2 { to { transform: translate3d(8vw, 6vh, 0) scale(.92); } }
 
-        /* ── Glass ────────────────────────────────────────────────────────────────────────────────── */
-
-        .glass {
-            background: var(--glass);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            -webkit-backdrop-filter: blur(28px) saturate(140%);
-            backdrop-filter: blur(28px) saturate(140%);
-            box-shadow: inset 0 1px rgba(255, 255, 255, .08), 0 20px 50px -20px rgba(0, 0, 0, .55);
-        }
+        /* The thick bands of color flowing around the page's edges and along its bottom (WebGL, see the script) */
+        #edges { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; }
 
         /* ── Custom scrollbar (shared site script) ─────────────────────────────────────────────────── */
 
@@ -130,61 +113,57 @@
         #custom-scrollbar-thumb { position: absolute; left: 0; right: 0; min-height: 28px; border-radius: 999px; background: rgba(255, 255, 255, .3); opacity: 0; transition: opacity .3s ease; }
         #custom-scrollbar.scrolling #custom-scrollbar-thumb { opacity: 1; }
 
-        /* ── Title bar (like the app's) ───────────────────────────────────────────────────────────── */
+        .wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 
-        .wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+        /* ── Header: the name, and the links in one floating pill ──────────────────────────────────── */
 
-        .titlebar {
-            position: sticky; top: 0; z-index: 50;
-            height: 52px;
-            display: flex; align-items: center;
-            background: linear-gradient(180deg, rgba(10, 4, 8, .55), rgba(10, 4, 8, 0));
+        .titlebar { position: sticky; top: 0; z-index: 50; padding: 14px 0; }
+        .titlebar .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+        .brand .mark { width: 26px; fill: var(--accent); transition: fill 1.2s var(--ease); }
+        .pill {
+            display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+            background: rgba(20, 22, 20, .55); border: 1px solid var(--border);
+            backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
         }
-        .titlebar .wrap { display: flex; align-items: center; gap: 14px; }
-        .logo-dot {
-            width: 22px; height: 22px; border-radius: 50%;
-            display: grid; place-items: center;
-            background: rgba(255, 255, 255, .25); border: 1px solid var(--border);
+        .pill a { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--subtle); text-decoration: none; transition: background .2s, color .2s; white-space: nowrap; }
+        .pill a:hover { background: var(--raised); color: #fff; }
+        .tb-right { justify-self: end; display: flex; gap: 8px; }
+        .ghost {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+            font-size: 13.5px; font-weight: 600; color: var(--subtle); text-decoration: none;
+            background: rgba(20, 22, 20, .55); border: 1px solid var(--border);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: color .2s, border-color .2s;
         }
-        .logo-dot svg { width: 12px; height: 12px; stroke-width: 2.4; }
-        .app-name { font-size: 14px; font-weight: 800; color: #fff; }
-        .site-mark { width: 22px; }
-        .tb-back {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 6px 12px; border-radius: 8px;
-            font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none;
-            transition: background .2s, color .2s;
-        }
-        .tb-back:hover { background: var(--raised); color: #fff; }
-        .tb-spacer { flex: 1; }
+        .ghost:hover { color: #fff; border-color: var(--border-strong); }
+        .ghost .icon { font-size: 16px; }
 
         /* ── Buttons ──────────────────────────────────────────────────────────────────────────────── */
 
         .btn {
             display: inline-flex; align-items: center; gap: 10px;
-            padding: 13px 22px; border-radius: 10px;
-            font: 600 15px/1 var(--font); color: #160810; text-decoration: none;
-            background: #fff;
-            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
-            transition: background .2s, transform .15s var(--ease), box-shadow .2s;
+            padding: 13px 22px; border-radius: 12px;
+            font: 600 15px/1 var(--font); color: #0b0c0b; text-decoration: none;
+            background: var(--accent);
+            box-shadow: 0 12px 34px -12px var(--accent);
+            transition: background 1.2s var(--ease), transform .15s var(--ease), box-shadow 1.2s var(--ease), filter .2s;
         }
-        .btn:hover { background: rgba(255, 255, 255, .88); box-shadow: 0 14px 36px -10px rgba(0, 0, 0, .7); }
+        .btn:hover { filter: brightness(1.07); }
         .btn:active { transform: scale(.97); }
         .btn .icon { font-size: 18px; stroke-width: 2; }
+        .btn.plain { background: var(--panel-strong); color: #fff; border: 1px solid var(--border); box-shadow: none; }
+        .btn.plain:hover { background: var(--hover); filter: none; }
 
         /* Download: one button for the visitor's system, and a menu to pick the other build */
         .dl { position: relative; display: inline-flex; }
-        .dl .dl-main { border-radius: 10px 0 0 10px; }
-        .dl .dl-toggle {
-            border: 0; border-left: 1px solid rgba(22, 8, 16, .14); border-radius: 0 10px 10px 0;
-            padding: 13px 13px; cursor: pointer;
-        }
+        .dl .dl-main { border-radius: 12px 0 0 12px; }
+        .dl .dl-toggle { border: 0; border-left: 1px solid rgba(0, 0, 0, .14); border-radius: 0 12px 12px 0; padding: 13px 13px; cursor: pointer; }
         .dl .dl-toggle .icon { font-size: 16px; transition: transform .25s var(--ease); }
         .dl.open .dl-toggle .icon { transform: rotate(180deg); }
         .dl-menu {
             position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 100%; width: max-content;
             padding: 6px; border-radius: 14px; border: 1px solid var(--border);
-            background: rgba(22, 16, 30, .82); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+            background: rgba(18, 20, 18, .9); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
             box-shadow: 0 22px 50px -14px rgba(0, 0, 0, .75);
             opacity: 0; transform: translateY(-6px) scale(.97); transform-origin: top left; pointer-events: none;
             transition: opacity .18s var(--ease), transform .22s var(--ease);
@@ -203,228 +182,108 @@
         .dl-menu [aria-checked="true"] .tick { opacity: 1; }
         [data-for][hidden] { display: none !important; }
 
-        .text-link {
-            display: inline-flex; align-items: center; gap: 6px;
-            font-size: 14px; font-weight: 500; color: var(--subtle); text-decoration: none;
-            transition: color .2s;
-        }
-        .text-link:hover { color: #fff; }
-        .text-link .arrow { transition: transform .2s var(--ease); }
-        .text-link:hover .arrow { transform: translateX(3px); }
-
-        /* Plain facts under the button, separated by thin dividers instead of boxed pills */
-        .meta { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin-top: 20px; font-size: 13px; color: var(--faint); }
+        .meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 6px; margin-top: 22px; font-size: 13px; color: var(--faint); }
         .meta > span { display: inline-flex; align-items: center; gap: 6px; }
-        .meta > span:not(:first-child)::before { content: ""; width: 1px; height: 12px; background: rgba(255, 255, 255, .22); margin: 0 12px; }
+        .meta > span:not(:first-child)::before { content: ""; width: 1px; height: 12px; background: rgba(255, 255, 255, .2); margin: 0 12px; }
         .meta strong { color: var(--subtle); font-weight: 600; }
 
         /* ── Hero ─────────────────────────────────────────────────────────────────────────────────── */
 
-        .hero { padding: 54px 0 36px; display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; }
-        .hero-art { width: 196px; height: 196px; }
-        .hero-art { display: grid; place-items: center; }
-        .hero-art .mark { width: 100%; height: auto; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, .45)); }
-        .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); }
-        .hero h1 { font-size: clamp(54px, 9vw, 96px); line-height: .95; font-weight: 800; letter-spacing: -.035em; margin: 8px 0 14px; }
-        .hero p.lead { font-size: 17px; color: var(--subtle); max-width: 620px; }
-        .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; margin-top: 26px; }
-
-        /* ── The app, recreated (the current look: Liner-style glass) ─────────────────────────────── */
-
-        .mark { display: block; fill: #fff; }
-
-        .showcase { margin: 10px 0 70px; }
-        .window {
-            position: relative;
-            border-radius: 14px; overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, .18);
-            box-shadow: 0 50px 120px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(0, 0, 0, .3);
-            background: #1a0811;
-            isolation: isolate;
-            user-select: none;
+        .hero { padding: 64px 0 46px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .badge-new {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px;
+            font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none;
+            background: var(--panel); border: 1px solid var(--border); transition: border-color .2s, color .2s;
         }
-        .window .art-bg { position: absolute; inset: -60px; z-index: -1; filter: blur(60px) saturate(165%); opacity: 1; }
-        .window .art-bg span { position: absolute; border-radius: 50%; transition: background 2.4s var(--ease); }
-        .window .art-bg span:nth-child(1) { inset: 0 45% 30% 0; background: var(--a); }
-        .window .art-bg span:nth-child(2) { inset: 20% 0 0 40%; background: var(--b); }
-        .window .art-bg span:nth-child(3) { inset: 50% 30% -10% 10%; background: var(--c); }
-        .window::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, .08), rgba(0, 0, 0, .18) 50%, rgba(0, 0, 0, .42)); }
+        .badge-new:hover { color: #fff; border-color: var(--border-strong); }
+        .badge-new b { padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #0b0c0b; font-size: 12px; transition: background 1.2s var(--ease); }
+        .hero h1 { font-size: clamp(42px, 6.4vw, 72px); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; margin: 22px 0 18px; max-width: 900px; }
+        .hero h1 em { font-style: normal; color: var(--accent); transition: color 1.2s var(--ease); }
+        .hero p.lead { font-size: 18px; color: var(--subtle); max-width: 640px; }
+        .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 
-        /* glass slabs: dark translucent, edges lit from the top */
-        .gl { background: rgba(6, 7, 12, .30); border: 1px solid transparent; border-radius: 16px;
-              background-clip: padding-box; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), inset 0 0 0 1px rgba(255, 255, 255, .06); }
-        .chip { background: rgba(255, 255, 255, .09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .05); }
+        /* ── The preview: real screenshots of the app, in 3D, switching looks and colors ──────────── */
 
-        .w-title { height: 46px; display: flex; align-items: center; padding: 0 10px 0 0; color: var(--subtle); }
-        .w-title .mark { width: 20px; margin-left: 27px; }
-        .w-title .back { margin-left: 18px; font-size: 15px; stroke-width: 2.2; }
-        .w-title .caps { margin-left: auto; display: flex; gap: 2px; padding: 3px; border-radius: 11px; }
-        .w-title .caps span { width: 34px; height: 26px; display: grid; place-items: center; border-radius: 8px; color: var(--subtle); font-size: 13px; }
-        .w-title .caps .icon { stroke-width: 2.2; }
-
-        .w-body { display: grid; grid-template-columns: 58px 1fr 300px; gap: 8px; padding: 0 8px; height: 560px; }
-        .w-side, .w-main, .w-right { overflow: hidden; }
-        .w-side { padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
-        .nav-i { height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--subtle); font-size: 18px; }
-        .nav-i .icon { stroke-width: 2.1; }
-        .nav-i.on { background: rgba(255, 255, 255, .22); color: #fff; }
-        .nav-i.bottom { margin-top: auto; }
-
-        .w-main { position: relative; }
-        .page { position: absolute; inset: 0; padding: 26px 26px 0; overflow: hidden; transition: opacity .32s var(--ease), transform .42s var(--ease); }
-        .page.content { opacity: 0; transform: translateY(14px); }
-        .loaded .page.content { opacity: 1; transform: none; }
-        .loaded .page.skeleton { opacity: 0; }
-
-        .p-head { display: flex; gap: 22px; align-items: flex-end; }
-        .p-cover { width: 136px; height: 136px; border-radius: 12px; flex: none; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
-        .p-title { font-size: 38px; font-weight: 900; letter-spacing: -.02em; line-height: 1.02; font-family: "Segoe UI Black", "Segoe UI Variable Display", Inter, sans-serif; }
-        .p-sub { font-size: 14px; color: var(--subtle); margin-top: 4px; font-weight: 600; }
-        .badges { display: flex; gap: 6px; margin-top: 9px; }
-        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600; }
-        .badge .icon { font-size: 11px; color: var(--subtle); stroke-width: 2.2; }
-        .p-btns { display: flex; align-items: center; gap: 7px; margin-top: 12px; }
-        .p-btns .playall { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 16px 0 13px; border-radius: 10px;
-                           background: #fff; color: #0a0a0e; font-size: 12.5px; font-weight: 700; }
-        .p-btns .playall .icon { font-size: 12px; }
-        .p-btns .sq { width: 38px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; color: #fff; }
-        .p-btns .sq .icon { stroke-width: 2.2; }
-
-        .p-label { font-size: 19px; font-weight: 800; margin: 18px 0 6px; }
-        .row { display: grid; grid-template-columns: 26px 36px 1fr 0.8fr 28px 40px; align-items: center; gap: 10px; height: 44px; padding: 0 6px; border-radius: 12px; font-size: 12.5px; font-weight: 600; transition: opacity .3s; }
-        .row:hover, .row.playing { background: rgba(255, 255, 255, .09); }
-        .row.dim { opacity: .42; }
-        .row .n { color: var(--subtle); text-align: center; }
-        .row .a { width: 34px; height: 34px; border-radius: 8px; }
-        .row .t b { display: block; font-weight: 700; font-size: 13px; color: #fff; }
-        .row .t span { color: var(--subtle); font-size: 11.5px; }
-        .row .al, .row .d { color: var(--subtle); }
-        .row .d { text-align: right; }
-        .row .h { color: var(--subtle); font-size: 15px; stroke-width: 2; }
-        .row .h.on { color: #fff; fill: #fff; }
-        .row.playing .t b, .row.playing .n { color: #fff; font-weight: 800; }
-        .e { display: inline-grid; place-items: center; width: 12px; height: 12px; border-radius: 3px; background: rgba(255, 255, 255, .45); color: #120610; font-size: 8px; font-weight: 800; margin-right: 5px; vertical-align: -1px; }
-
-        .tiles { display: flex; gap: 14px; }
-        .tile { width: 110px; flex: none; }
-        .tile .c { width: 110px; height: 110px; border-radius: 12px; }
-        .tile b { display: block; font-size: 12px; font-weight: 700; margin-top: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tile span { font-size: 11px; color: var(--subtle); }
-
-        /* Fictional covers (gradients), so nothing here is anyone's real artwork */
-        .cv1 { background: radial-gradient(circle at 30% 30%, #ffb35c, transparent 55%), linear-gradient(135deg, #e0244f, #4a0d6b); }
-        .cv2 { background: radial-gradient(circle at 70% 35%, #7ef0ff, transparent 45%), linear-gradient(160deg, #1636b8, #0b0f3a); }
-        .cv3 { background: radial-gradient(circle at 50% 70%, #ffe27a, transparent 50%), linear-gradient(200deg, #0f8f6e, #062a2a); }
-        .cv4 { background: radial-gradient(circle at 25% 75%, #ff7ad9, transparent 50%), linear-gradient(120deg, #2a0c45, #a3145a); }
-        .cv5 { background: conic-gradient(from 200deg at 60% 40%, #f45d22, #ffcf6b, #c2185b, #f45d22); }
-        .cv6 { background: radial-gradient(circle at 40% 40%, #ffffff55, transparent 40%), linear-gradient(150deg, #3b3b46, #0d0d12); }
-
-        /* Loading skeleton: glass panes and a shine that sweeps across, like the app */
-        .sk { position: relative; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .14);
-              background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .06)); }
-        .sk::after {
-            content: ""; position: absolute; inset: 0;
-            background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .06) 42%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .06) 58%, transparent 70%);
-            transform: translateX(-120%);
-            animation: shine 2.2s var(--ease) infinite;
-            animation-delay: calc(var(--x, 0) * .6s);
+        .showcase { margin: 6px 0 90px; perspective: 1800px; perspective-origin: 50% 20%; }
+        .stage { position: relative; transform-style: preserve-3d; will-change: transform; }
+        .frame {
+            position: relative; border-radius: 18px; transform-style: preserve-3d;
+            aspect-ratio: 1440 / 900;
         }
-        @keyframes shine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
-        .sk.line { border-radius: 99px; }
-
-        /* Lyrics panel with the karaoke sweep */
-        .w-right { display: flex; flex-direction: column; }
-        .lyrics { position: relative; flex: 1; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 8%, #000 82%, transparent); mask-image: linear-gradient(180deg, transparent, #000 8%, #000 82%, transparent); }
-        .lyrics ol { list-style: none; padding: 40px 20px 200px; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
-        .lyrics li {
-            font-size: 22px; font-weight: 800; line-height: 1.22; margin: 0 0 16px; letter-spacing: -.01em;
-            color: rgba(255, 255, 255, .35);
-            transform: scale(.96); transform-origin: left center;
-            transition: transform .28s var(--ease), color .3s;
+        /* the band of color flowing around the window (WebGL, see the script) */
+        .frame canvas.ring { position: absolute; inset: -90px; width: calc(100% + 180px); height: calc(100% + 180px); pointer-events: none; transform: translateZ(-1px); }
+        .screen {
+            position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+            background: #0a0b0a;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 60px 140px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .12);
+            transform: translateZ(0);
         }
-        .lyrics li.past { color: rgba(255, 255, 255, .35); }
-        .lyrics li.on { transform: scale(1); }
-        /* The sweep lives on an inline span: an inline background is laid out as if its wrapped rows
-           sat end to end, so a two-row line fills the top row first, then carries on into the second. */
-        .lyrics li.on .words {
-            color: transparent;
-            background: linear-gradient(90deg, #fff 0 var(--p), rgba(255, 255, 255, .35) calc(var(--p) + 8%));
-            -webkit-box-decoration-break: slice; box-decoration-break: slice;
-            -webkit-background-clip: text; background-clip: text;
-            animation: sweep var(--dur, 2.6s) linear forwards;
+        .screen img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0; transform: scale(1.015); transition: opacity 1s var(--ease), transform 1.6s var(--ease);
         }
-        @property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-        @keyframes sweep { from { --p: -12%; } to { --p: 100%; } }
-        .dots { display: flex; gap: 8px; padding: 6px 0; }
-        .dots i { width: 11px; height: 11px; border-radius: 50%; background: rgba(255, 255, 255, .35); transition: background .4s, transform .4s var(--ease); }
-        .lyrics li.brk.on .dots i { background: #fff; transform: translateY(-2px) scale(1.15); }
-        .lyrics li.brk.on .dots i:nth-child(2) { transition-delay: .6s; }
-        .lyrics li.brk.on .dots i:nth-child(3) { transition-delay: 1.2s; }
+        .screen img.on { opacity: 1; transform: none; }
+        /* light catching the glass as it tilts */
+        .screen .glare {
+            position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+            background: radial-gradient(60% 50% at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, .55), transparent 70%);
+        }
+        .stage:hover .glare { opacity: 1; }
 
-        /* Player bar: a floating glass bar */
-        .w-player { height: 80px; margin: 8px; display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; padding: 0 12px 0 10px; gap: 16px; border-radius: 16px; }
-        .np { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .np .a { width: 54px; height: 54px; border-radius: 10px; flex: none; transition: background 1s; }
-        .np b { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .np span { font-size: 11.5px; color: var(--subtle); font-weight: 600; }
-        .np .h { color: #fff; fill: #fff; margin-left: 6px; font-size: 15px; }
-        .transport { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        .tr-btns { display: flex; align-items: center; gap: 18px; color: #fff; font-size: 16px; }
-        .tr-btns .icon { stroke-width: 2.2; }
-        .tr-btns .dim { color: var(--subtle); }
-        .tr-btns .disc { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0a0a0e; font-size: 17px; }
-        .seek { display: grid; grid-template-columns: 34px 1fr 34px; gap: 8px; align-items: center; width: 100%; font-size: 10.5px; color: var(--subtle); font-weight: 600; }
-        .seek .rail { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .25); overflow: hidden; }
-        .seek .fill { height: 100%; width: 0; background: #fff; border-radius: 4px; transition: width .25s linear; }
-        .seek span:last-child { text-align: right; }
-        .extras { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
-        .seg { display: flex; gap: 2px; padding: 3px; border-radius: 12px; }
-        .seg span { width: 34px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--subtle); font-size: 15px; }
-        .seg span .icon { stroke-width: 2.1; }
-        .seg span.on { background: rgba(255, 255, 255, .22); color: #fff; }
-        .volp { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 12px; color: var(--subtle); font-size: 14px; }
-        .volp .vol { width: 64px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #fff 70%, rgba(255, 255, 255, .25) 70%); }
-
-        .caption { text-align: center; color: var(--faint); font-size: 13px; margin-top: 16px; }
+        /* what's showing, floating in front of the window */
+        .looks { display: flex; justify-content: center; margin-top: 30px; }
+        .looks .pill { gap: 4px; }
+        .looks button {
+            display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+            padding: 8px 14px; border-radius: 999px; font: 600 13px/1 var(--font); color: var(--subtle); background: none;
+            transition: background .25s, color .25s;
+        }
+        .looks button:hover { color: #fff; }
+        .looks button i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px rgba(255, 255, 255, .12); }
+        .looks button.on { background: var(--raised); color: #fff; }
+        .looks button .bar { position: relative; width: 26px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; display: none; }
+        .looks button.on .bar { display: block; }
+        .looks button.on .bar::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: fill var(--hold, 5s) linear forwards; }
+        .looks.paused button.on .bar::after { animation-play-state: paused; }
+        @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .caption { text-align: center; color: var(--faint); font-size: 13px; margin-top: 14px; min-height: 20px; transition: opacity .3s; }
 
         /* ── Sections ─────────────────────────────────────────────────────────────────────────────── */
 
-        section.block { margin: 0 0 72px; }
-        .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-        .block-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
-        .block-head p { color: var(--subtle); font-size: 14px; margin-top: 2px; }
-        .see-all { font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none; padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+        section.block { margin: 0 0 84px; }
+        .block-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 26px; }
+        .block-head h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 700; letter-spacing: -.025em; }
+        .block-head h2 em { font-style: normal; color: var(--accent); transition: color 1.2s var(--ease); }
+        .block-head p { color: var(--subtle); font-size: 15px; }
+        .see-all { font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
         .see-all:hover { color: #fff; background: var(--raised); }
-
+        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
         .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .card { padding: 22px; transition: transform .25s var(--ease), border-color .25s, background .25s; }
-        .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: rgba(16, 16, 22, .45); }
-        .card .ci { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .12); font-size: 20px; margin-bottom: 14px; }
+        .card { padding: 24px; transition: transform .25s var(--ease), border-color .25s, background .25s; }
+        .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--panel-strong); }
+        .card .ci { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); color: var(--accent); font-size: 20px; margin-bottom: 16px; transition: color 1.2s var(--ease); }
         .card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
         .card p { font-size: 13.5px; color: var(--subtle); line-height: 1.55; }
-
         .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 28px; padding: 14px 18px; }
         .feat { display: flex; gap: 14px; padding: 14px 6px; align-items: flex-start; }
-        .feat .ci { font-size: 19px; color: #fff; margin-top: 2px; }
+        .feat .ci { font-size: 19px; color: var(--accent); margin-top: 2px; transition: color 1.2s var(--ease); }
         .feat b { display: block; font-size: 14.5px; font-weight: 600; }
         .feat span { font-size: 13px; color: var(--subtle); }
-
         .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: step; }
-        .step { padding: 22px; counter-increment: step; }
-        .step::before { content: counter(step, decimal-leading-zero); display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--faint); margin-bottom: 10px; }
+        .step { padding: 24px; counter-increment: step; }
+        .step::before { content: counter(step, decimal-leading-zero); display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--accent); margin-bottom: 10px; transition: color 1.2s var(--ease); }
         .step > b { display: block; font-size: 15px; margin-bottom: 4px; }
         .step span b { color: #fff; font-weight: 600; }
         .step span { font-size: 13.5px; color: var(--subtle); }
         code { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .1); }
-
-        .cta { padding: 30px 34px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-        .cta h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+        .cta { padding: 34px 36px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+        .cta h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
         .cta p { color: var(--subtle); font-size: 14px; }
         .cta .grow { flex: 1; min-width: 240px; }
 
-        footer { margin-top: auto; padding: 26px 0 34px; color: var(--faint); font-size: 13px; }
+        footer { margin-top: auto; padding: 26px 0 70px; color: var(--faint); font-size: 13px; }
         footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-        footer nav { display: flex; gap: 18px; }
+        footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
         footer a { text-decoration: none; color: var(--subtle); }
         footer a:hover { color: #fff; }
 
@@ -435,35 +294,21 @@
         /* ── Smaller screens ──────────────────────────────────────────────────────────────────────── */
 
         @media (max-width: 1020px) {
-            .w-body { grid-template-columns: 58px 1fr; }
-            .w-right { display: none; }
             .cards, .features { grid-template-columns: repeat(2, 1fr); }
+            .titlebar .pill { display: none; }
+            .titlebar .wrap { grid-template-columns: 1fr auto; }
         }
         @media (max-width: 760px) {
-            .hero { grid-template-columns: 1fr; gap: 22px; padding-top: 30px; }
-            .hero-art { width: 132px; height: 132px; }
-            .w-body { grid-template-columns: 1fr; height: 470px; }
-            .w-side { display: none; }
-            .row { grid-template-columns: 22px 34px 1fr 38px; }
-            .row .al, .row .h { display: none; }
-            .w-player { grid-template-columns: minmax(0, 1fr) auto; padding: 0 12px; }
-            .np .h, .tr-btns > svg:first-child, .tr-btns > svg:last-child, .p-btns .sq { display: none; }
-            .tr-btns { gap: 12px; }
-            .extras { display: none; }
-            .w-title .mark { margin-left: 16px; }
-            .badges { flex-wrap: wrap; }
-            .transport .seek { display: none; }
-            .p-cover { width: 96px; height: 96px; }
-            .p-title { font-size: 26px; }
-            .p-desc { display: none; }
+            .hero { padding-top: 34px; }
+            .hero p.lead { font-size: 16px; }
+            .looks .pill { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+            .frame canvas.ring { inset: -50px; width: calc(100% + 100px); height: calc(100% + 100px); }
             .cards, .features, .steps { grid-template-columns: 1fr; }
-            .block-head { flex-direction: column; align-items: flex-start; }
+            .tb-right .ghost span { display: none; }
         }
-
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
             .reveal { opacity: 1; transform: none; }
-            .lyrics li.on .words { color: #fff; background: none; }
         }
     </style>
 </head>
@@ -518,36 +363,40 @@
     </svg>
 
     <div class="backdrop" aria-hidden="true">
-        <div class="blob b1"></div>
-        <div class="blob b2"></div>
-        <div class="blob b3"></div>
+        <div class="glow g1"></div>
+        <div class="glow g2"></div>
+        <div class="glow g3"></div>
         <div class="noise"></div>
     </div>
+    <canvas id="edges" aria-hidden="true"></canvas>
 
     <div id="custom-scrollbar" aria-hidden="true"><div id="custom-scrollbar-thumb"></div></div>
 
     <header class="titlebar">
         <div class="wrap">
-            <svg class="mark site-mark" viewBox="0 0 100 84.21" aria-hidden="true"><path d="M2.35,4.31 L1.52,5.51 0.71,7.24 0.21,8.96 0,10.54 0,26.43 0.17,28.57 0.65,30.97 1.22,32.88 2.03,34.91 2.83,36.45 3.94,38.21 5.31,39.93 6.37,41.06 8.17,42.62 9.94,43.84 11.92,44.99 13.72,45.75 15.15,46.23 16.65,46.62 19.54,47.02 60.03,47.06 61.38,47.32 61.94,47.55 62.54,47.93 63.03,48.37 63.75,49.46 63.99,50.17 64.12,50.99 64.12,55.98 63.99,56.88 63.72,57.74 63.14,58.79 62.35,59.63 61.34,60.3 59.92,60.76 59.13,60.85 16.01,60.85 14.59,61.03 13.31,61.31 12.04,61.78 10.8,62.38 9.34,63.37 8.51,64.08 7.74,64.9 6.9,65.99 6.31,67 5.65,68.47 5.33,69.52 5.1,70.79 4.99,71.8 4.99,74.73 5.16,76.19 5.47,77.47 5.93,78.7 6.82,80.24 7.65,81.25 8.59,82.13 10.16,83.16 11.62,83.76 13.24,84.11 15.34,84.21 86.43,84.18 88.08,84 89.43,83.69 90.96,83.14 92.13,82.59 92.99,82.09 94.41,81.08 95.54,80.05 96.64,78.82 97.77,77.2 98.38,76.08 99.11,74.39 99.54,72.93 99.79,71.69 100,69.44 100,11.06 99.86,9.56 99.58,8.17 99.19,7.01 98.68,5.92 97.46,4.09 96.7,3.26 95.58,2.31 94.34,1.48 92.88,0.78 91.23,0.28 89.46,0.04 69.67,0.04 68.58,0.17 67.6,0.41 66.48,0.83 65.69,1.26 64.45,2.17 63.25,3.49 62.34,5.14 61.81,7.01 61.68,8.36 61.68,22.12 61.44,23.58 61.14,24.52 60.57,25.68 59.83,26.73 59.32,27.3 58.34,28.11 57.26,28.75 56.36,29.15 55.23,29.45 54.22,29.58 45.82,29.58 44.21,29.35 42.86,28.86 41.58,28.11 40.61,27.3 39.75,26.28 39.19,25.38 38.76,24.45 38.42,23.21 38.28,22.2 38.28,8.21 38.01,6.3 37.56,4.95 37.07,4.01 36.46,3.15 35.17,1.85 33.67,0.91 31.95,0.27 29.88,0 11.55,0 10.01,0.07 7.95,0.49 6.67,0.96 5.85,1.36 4.16,2.46 3.07,3.45 Z"/></svg>
-            <span class="app-name">Yesify</span>
-            <a class="tb-back" href="/"><svg class="icon"><use href="#i-back"/></svg> YesHub</a>
-            <span class="tb-spacer"></span>
-            <a class="tb-back" href="https://github.com/YesD3v/Yesify-Desktop-App" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg> Source</a>
+            <a class="brand" href="#top"><svg class="mark" viewBox="0 0 100 84.21" aria-hidden="true"><path d="M2.35,4.31 L1.52,5.51 0.71,7.24 0.21,8.96 0,10.54 0,26.43 0.17,28.57 0.65,30.97 1.22,32.88 2.03,34.91 2.83,36.45 3.94,38.21 5.31,39.93 6.37,41.06 8.17,42.62 9.94,43.84 11.92,44.99 13.72,45.75 15.15,46.23 16.65,46.62 19.54,47.02 60.03,47.06 61.38,47.32 61.94,47.55 62.54,47.93 63.03,48.37 63.75,49.46 63.99,50.17 64.12,50.99 64.12,55.98 63.99,56.88 63.72,57.74 63.14,58.79 62.35,59.63 61.34,60.3 59.92,60.76 59.13,60.85 16.01,60.85 14.59,61.03 13.31,61.31 12.04,61.78 10.8,62.38 9.34,63.37 8.51,64.08 7.74,64.9 6.9,65.99 6.31,67 5.65,68.47 5.33,69.52 5.1,70.79 4.99,71.8 4.99,74.73 5.16,76.19 5.47,77.47 5.93,78.7 6.82,80.24 7.65,81.25 8.59,82.13 10.16,83.16 11.62,83.76 13.24,84.11 15.34,84.21 86.43,84.18 88.08,84 89.43,83.69 90.96,83.14 92.13,82.59 92.99,82.09 94.41,81.08 95.54,80.05 96.64,78.82 97.77,77.2 98.38,76.08 99.11,74.39 99.54,72.93 99.79,71.69 100,69.44 100,11.06 99.86,9.56 99.58,8.17 99.19,7.01 98.68,5.92 97.46,4.09 96.7,3.26 95.58,2.31 94.34,1.48 92.88,0.78 91.23,0.28 89.46,0.04 69.67,0.04 68.58,0.17 67.6,0.41 66.48,0.83 65.69,1.26 64.45,2.17 63.25,3.49 62.34,5.14 61.81,7.01 61.68,8.36 61.68,22.12 61.44,23.58 61.14,24.52 60.57,25.68 59.83,26.73 59.32,27.3 58.34,28.11 57.26,28.75 56.36,29.15 55.23,29.45 54.22,29.58 45.82,29.58 44.21,29.35 42.86,28.86 41.58,28.11 40.61,27.3 39.75,26.28 39.19,25.38 38.76,24.45 38.42,23.21 38.28,22.2 38.28,8.21 38.01,6.3 37.56,4.95 37.07,4.01 36.46,3.15 35.17,1.85 33.67,0.91 31.95,0.27 29.88,0 11.55,0 10.01,0.07 7.95,0.49 6.67,0.96 5.85,1.36 4.16,2.46 3.07,3.45 Z"/></svg><span>Yesify</span></a>
+            <nav class="pill" aria-label="Sections">
+                <a href="#whats-new">What's new</a>
+                <a href="#features">Features</a>
+                <a href="#start">Get started</a>
+                <a href="/">YesHub</a>
+            </nav>
+            <div class="tb-right">
+                <a class="ghost" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-discord"/></svg><span>Discord</span></a>
+                <a class="ghost" href="https://github.com/YesD3v/Yesify-Desktop-App" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg><span>Source</span></a>
+            </div>
         </div>
     </header>
 
-    <main>
+    <main id="top">
         <div class="wrap">
 
-            <!-- Hero, laid out like a page header in the app -->
             <section class="hero">
-                <div class="hero-art reveal"><svg class="mark" viewBox="0 0 100 84.21" role="img" aria-label="Yesify logo"><path d="M2.35,4.31 L1.52,5.51 0.71,7.24 0.21,8.96 0,10.54 0,26.43 0.17,28.57 0.65,30.97 1.22,32.88 2.03,34.91 2.83,36.45 3.94,38.21 5.31,39.93 6.37,41.06 8.17,42.62 9.94,43.84 11.92,44.99 13.72,45.75 15.15,46.23 16.65,46.62 19.54,47.02 60.03,47.06 61.38,47.32 61.94,47.55 62.54,47.93 63.03,48.37 63.75,49.46 63.99,50.17 64.12,50.99 64.12,55.98 63.99,56.88 63.72,57.74 63.14,58.79 62.35,59.63 61.34,60.3 59.92,60.76 59.13,60.85 16.01,60.85 14.59,61.03 13.31,61.31 12.04,61.78 10.8,62.38 9.34,63.37 8.51,64.08 7.74,64.9 6.9,65.99 6.31,67 5.65,68.47 5.33,69.52 5.1,70.79 4.99,71.8 4.99,74.73 5.16,76.19 5.47,77.47 5.93,78.7 6.82,80.24 7.65,81.25 8.59,82.13 10.16,83.16 11.62,83.76 13.24,84.11 15.34,84.21 86.43,84.18 88.08,84 89.43,83.69 90.96,83.14 92.13,82.59 92.99,82.09 94.41,81.08 95.54,80.05 96.64,78.82 97.77,77.2 98.38,76.08 99.11,74.39 99.54,72.93 99.79,71.69 100,69.44 100,11.06 99.86,9.56 99.58,8.17 99.19,7.01 98.68,5.92 97.46,4.09 96.7,3.26 95.58,2.31 94.34,1.48 92.88,0.78 91.23,0.28 89.46,0.04 69.67,0.04 68.58,0.17 67.6,0.41 66.48,0.83 65.69,1.26 64.45,2.17 63.25,3.49 62.34,5.14 61.81,7.01 61.68,8.36 61.68,22.12 61.44,23.58 61.14,24.52 60.57,25.68 59.83,26.73 59.32,27.3 58.34,28.11 57.26,28.75 56.36,29.15 55.23,29.45 54.22,29.58 45.82,29.58 44.21,29.35 42.86,28.86 41.58,28.11 40.61,27.3 39.75,26.28 39.19,25.38 38.76,24.45 38.42,23.21 38.28,22.2 38.28,8.21 38.01,6.3 37.56,4.95 37.07,4.01 36.46,3.15 35.17,1.85 33.67,0.91 31.95,0.27 29.88,0 11.55,0 10.01,0.07 7.95,0.49 6.67,0.96 5.85,1.36 4.16,2.46 3.07,3.45 Z"/></svg></div>
-                <div class="reveal" style="--i:1">
-                    <div class="eyebrow">Music player for Windows &amp; Android</div>
-                    <h1>Yesify</h1>
-                    <p class="lead">All of YouTube Music and your Spotify playlists in one bold, native, glassy player. No account, no Premium, no ads, unlimited skips.</p>
-                    <div class="actions">
-                        <div class="dl">
+                <a class="badge-new reveal" href="#whats-new"><b>New</b> Halftone, your own mixes &amp; less memory <span>&rarr;</span></a>
+                <h1 class="reveal" style="--i:1">Your music, lyrics and <em>mixes</em> in one player.</h1>
+                <p class="lead reveal" style="--i:2">All of YouTube Music and your Spotify playlists in a fast, native player for Windows and Android. No account, no Premium, no ads, unlimited skips.</p>
+                <div class="actions reveal" style="--i:3">
+                    <div class="dl">
                         <a class="btn dl-main" href="https://github.com/YesD3v/Yesify-Desktop-App/releases/latest/download/Yesify.exe">
                             <svg class="icon"><use href="#i-down"/></svg> <span class="dl-label">Download for Windows</span>
                         </a><button class="btn dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Choose a download"><svg class="icon"><use href="#i-chev"/></svg></button>
@@ -556,172 +405,83 @@
                             <button type="button" role="menuitemradio" data-kind="apk"><svg class="icon"><use href="#i-android"/></svg><span><b>Android</b><small>Yesify.apk &middot; Android 8.0+</small></span><svg class="icon tick"><use href="#i-check"/></svg></button>
                         </div>
                     </div>
-                        <a class="text-link" href="#whats-new">What's new: a whole new look &amp; Cinema <span class="arrow">&rarr;</span></a>
-                    </div>
-                    <div class="meta">
-                        <span>Free &amp; open source</span>
-                        <span data-for="exe">Windows 10 / 11, 64-bit</span>
-                        <span data-for="exe">162 MB</span>
-                        <span data-for="apk" hidden>Android 8.0 or newer</span>
-                        <span data-for="apk" hidden>19 MB</span>
-                        <span id="dlChip" hidden><strong id="dlCount">-</strong>&nbsp;downloads</span>
-                    </div>
+                    <a class="btn plain" href="https://github.com/YesD3v/Yesify-Desktop-App" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg> GitHub</a>
+                </div>
+                <div class="meta reveal" style="--i:4">
+                    <span>Free &amp; open source</span>
+                    <span data-for="exe">Windows 10 / 11, 64-bit</span>
+                    <span data-for="exe">163 MB</span>
+                    <span data-for="apk" hidden>Android 8.0 or newer</span>
+                    <span data-for="apk" hidden>19 MB</span>
+                    <span id="dlChip" hidden><strong id="dlCount">-</strong>&nbsp;downloads</span>
                 </div>
             </section>
 
-            <!-- The app itself, recreated: an artist page loading in, lyrics following the song -->
-            <section class="showcase reveal" style="--i:2" aria-label="What Yesify looks like">
-                <div class="window" id="appWindow">
-                    <div class="art-bg" aria-hidden="true"><span></span><span></span><span></span></div>
-
-                    <div class="w-title" aria-hidden="true">
-                        <svg class="mark" viewBox="0 0 100 84.21" aria-hidden="true"><path d="M2.35,4.31 L1.52,5.51 0.71,7.24 0.21,8.96 0,10.54 0,26.43 0.17,28.57 0.65,30.97 1.22,32.88 2.03,34.91 2.83,36.45 3.94,38.21 5.31,39.93 6.37,41.06 8.17,42.62 9.94,43.84 11.92,44.99 13.72,45.75 15.15,46.23 16.65,46.62 19.54,47.02 60.03,47.06 61.38,47.32 61.94,47.55 62.54,47.93 63.03,48.37 63.75,49.46 63.99,50.17 64.12,50.99 64.12,55.98 63.99,56.88 63.72,57.74 63.14,58.79 62.35,59.63 61.34,60.3 59.92,60.76 59.13,60.85 16.01,60.85 14.59,61.03 13.31,61.31 12.04,61.78 10.8,62.38 9.34,63.37 8.51,64.08 7.74,64.9 6.9,65.99 6.31,67 5.65,68.47 5.33,69.52 5.1,70.79 4.99,71.8 4.99,74.73 5.16,76.19 5.47,77.47 5.93,78.7 6.82,80.24 7.65,81.25 8.59,82.13 10.16,83.16 11.62,83.76 13.24,84.11 15.34,84.21 86.43,84.18 88.08,84 89.43,83.69 90.96,83.14 92.13,82.59 92.99,82.09 94.41,81.08 95.54,80.05 96.64,78.82 97.77,77.2 98.38,76.08 99.11,74.39 99.54,72.93 99.79,71.69 100,69.44 100,11.06 99.86,9.56 99.58,8.17 99.19,7.01 98.68,5.92 97.46,4.09 96.7,3.26 95.58,2.31 94.34,1.48 92.88,0.78 91.23,0.28 89.46,0.04 69.67,0.04 68.58,0.17 67.6,0.41 66.48,0.83 65.69,1.26 64.45,2.17 63.25,3.49 62.34,5.14 61.81,7.01 61.68,8.36 61.68,22.12 61.44,23.58 61.14,24.52 60.57,25.68 59.83,26.73 59.32,27.3 58.34,28.11 57.26,28.75 56.36,29.15 55.23,29.45 54.22,29.58 45.82,29.58 44.21,29.35 42.86,28.86 41.58,28.11 40.61,27.3 39.75,26.28 39.19,25.38 38.76,24.45 38.42,23.21 38.28,22.2 38.28,8.21 38.01,6.3 37.56,4.95 37.07,4.01 36.46,3.15 35.17,1.85 33.67,0.91 31.95,0.27 29.88,0 11.55,0 10.01,0.07 7.95,0.49 6.67,0.96 5.85,1.36 4.16,2.46 3.07,3.45 Z"/></svg>
-                        <svg class="icon back"><use href="#i-back"/></svg>
-                        <div class="caps chip"><span>&#x2013;</span><span><svg class="icon"><use href="#i-mini"/></svg></span><span>&#x2715;</span></div>
-                    </div>
-
-                    <div class="w-body" aria-hidden="true">
-                        <nav class="w-side gl">
-                            <div class="nav-i"><svg class="icon"><use href="#i-home"/></svg></div>
-                            <div class="nav-i on"><svg class="icon"><use href="#i-lib"/></svg></div>
-                            <div class="nav-i"><svg class="icon"><use href="#i-globe"/></svg></div>
-                            <div class="nav-i"><svg class="icon"><use href="#i-search"/></svg></div>
-                            <div class="nav-i bottom"><svg class="icon"><use href="#i-gear"/></svg></div>
-                        </nav>
-
-                        <div class="w-main gl" id="mockMain">
-                            <!-- loading: the header is there at once; the songs show glass placeholders -->
-                            <div class="page skeleton">
-                                <div class="p-head">
-                                    <div class="sk p-cover" style="border-radius:12px;box-shadow:none"></div>
-                                    <div style="flex:1">
-                                        <div class="sk line" style="width:52%;height:32px;--x:.3"></div>
-                                        <div class="sk line" style="width:28%;height:11px;margin-top:12px;--x:.3"></div>
-                                        <div style="display:flex;gap:6px;margin-top:10px"><div class="sk" style="width:44px;height:20px;--x:.3"></div><div class="sk" style="width:74px;height:20px;--x:.35"></div><div class="sk" style="width:50px;height:20px;--x:.4"></div></div>
-                                        <div style="display:flex;gap:7px;margin-top:12px"><div class="sk" style="width:92px;height:34px;--x:.3"></div><div class="sk" style="width:38px;height:34px;--x:.35"></div><div class="sk" style="width:38px;height:34px;--x:.4"></div></div>
-                                    </div>
-                                </div>
-                                <div style="margin-top:26px">
-                                    <div class="row"><div class="sk line" style="width:10px;height:8px"></div><div class="sk" style="width:34px;height:34px;--x:.05"></div><div><div class="sk line" style="width:58%;height:9px;--x:.2"></div><div class="sk line" style="width:32%;height:8px;margin-top:7px;--x:.2"></div></div><div class="sk line" style="width:70%;height:8px;--x:.6"></div><div></div><div class="sk line" style="width:26px;height:8px;--x:.9"></div></div>
-                                    <div class="row"><div class="sk line" style="width:10px;height:8px"></div><div class="sk" style="width:34px;height:34px;--x:.05"></div><div><div class="sk line" style="width:44%;height:9px;--x:.2"></div><div class="sk line" style="width:26%;height:8px;margin-top:7px;--x:.2"></div></div><div class="sk line" style="width:52%;height:8px;--x:.6"></div><div></div><div class="sk line" style="width:26px;height:8px;--x:.9"></div></div>
-                                    <div class="row"><div class="sk line" style="width:10px;height:8px"></div><div class="sk" style="width:34px;height:34px;--x:.05"></div><div><div class="sk line" style="width:64%;height:9px;--x:.2"></div><div class="sk line" style="width:30%;height:8px;margin-top:7px;--x:.2"></div></div><div class="sk line" style="width:62%;height:8px;--x:.6"></div><div></div><div class="sk line" style="width:26px;height:8px;--x:.9"></div></div>
-                                    <div class="row"><div class="sk line" style="width:10px;height:8px"></div><div class="sk" style="width:34px;height:34px;--x:.05"></div><div><div class="sk line" style="width:50%;height:9px;--x:.2"></div><div class="sk line" style="width:22%;height:8px;margin-top:7px;--x:.2"></div></div><div class="sk line" style="width:44%;height:8px;--x:.6"></div><div></div><div class="sk line" style="width:26px;height:8px;--x:.9"></div></div>
-                                    <div class="row"><div class="sk line" style="width:10px;height:8px"></div><div class="sk" style="width:34px;height:34px;--x:.05"></div><div><div class="sk line" style="width:40%;height:9px;--x:.2"></div><div class="sk line" style="width:20%;height:8px;margin-top:7px;--x:.2"></div></div><div class="sk line" style="width:50%;height:8px;--x:.6"></div><div></div><div class="sk line" style="width:26px;height:8px;--x:.9"></div></div>
-                                </div>
-                            </div>
-
-                            <!-- loaded: an album page (fictional artist and songs); unsaved songs are grayed -->
-                            <div class="page content">
-                                <div class="p-head">
-                                    <div class="p-cover cv1"></div>
-                                    <div>
-                                        <div class="p-title">Neon Tides</div>
-                                        <div class="p-sub">Nova Lane &middot; Album</div>
-                                        <div class="badges">
-                                            <span class="badge chip">2026</span>
-                                            <span class="badge chip"><svg class="icon"><use href="#i-note"/></svg>12 tracks</span>
-                                            <span class="badge chip"><svg class="icon"><use href="#i-clock"/></svg>41m</span>
-                                        </div>
-                                        <div class="p-btns">
-                                            <span class="playall"><svg class="icon"><use href="#i-play"/></svg>Play all</span>
-                                            <span class="sq chip"><svg class="icon"><use href="#i-shuffle"/></svg></span>
-                                            <span class="sq chip"><svg class="icon"><use href="#i-plus"/></svg></span>
-                                            <span class="sq chip"><svg class="icon"><use href="#i-more"/></svg></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div style="margin-top:18px"></div>
-                                <div class="row playing"><span class="n">&#9835;</span><span class="a cv1"></span><span class="t"><b>Afterglow Avenue</b><span><i class="e">E</i>Nova Lane</span></span><span class="al">Neon Tides</span><svg class="icon h on"><use href="#i-heart"/></svg><span class="d">3:41</span></div>
-                                <div class="row"><span class="n">2</span><span class="a cv1"></span><span class="t"><b>Static Hearts</b><span>Nova Lane, Kairo</span></span><span class="al">Neon Tides</span><svg class="icon h on"><use href="#i-heart"/></svg><span class="d">2:58</span></div>
-                                <div class="row dim"><span class="n">3</span><span class="a cv1"></span><span class="t"><b>Paper Planets</b><span><i class="e">E</i>Nova Lane</span></span><span class="al">Neon Tides</span><svg class="icon h"><use href="#i-heart"/></svg><span class="d">4:12</span></div>
-                                <div class="row"><span class="n">4</span><span class="a cv1"></span><span class="t"><b>Lowlight</b><span>Nova Lane</span></span><span class="al">Neon Tides</span><svg class="icon h on"><use href="#i-heart"/></svg><span class="d">3:20</span></div>
-                                <div class="row dim"><span class="n">5</span><span class="a cv1"></span><span class="t"><b>Glass Coast</b><span>Nova Lane</span></span><span class="al">Neon Tides</span><svg class="icon h"><use href="#i-heart"/></svg><span class="d">3:05</span></div>
-                                <div class="row dim"><span class="n">6</span><span class="a cv1"></span><span class="t"><b>Night Shift</b><span>Nova Lane, Ivo</span></span><span class="al">Neon Tides</span><svg class="icon h"><use href="#i-heart"/></svg><span class="d">2:47</span></div>
-                            </div>
-                        </div>
-
-                        <aside class="w-right gl">
-                            <div class="lyrics"><ol id="lyricLines"></ol></div>
-                        </aside>
-                    </div>
-
-                    <div class="w-player gl" aria-hidden="true">
-                        <div class="np">
-                            <span class="a cv1"></span>
-                            <div style="min-width:0"><b>Afterglow Avenue</b><span>Nova Lane</span></div>
-                            <svg class="icon h"><use href="#i-heart"/></svg>
-                        </div>
-                        <div class="transport">
-                            <div class="tr-btns">
-                                <svg class="icon"><use href="#i-shuffle"/></svg>
-                                <svg class="icon"><use href="#i-prev"/></svg>
-                                <span class="disc"><svg class="icon"><use href="#i-pause"/></svg></span>
-                                <svg class="icon"><use href="#i-next"/></svg>
-                                <svg class="icon dim"><use href="#i-repeat"/></svg>
-                            </div>
-                            <div class="seek"><span id="seekNow">0:48</span><div class="rail"><div class="fill" id="seekFill"></div></div><span>3:41</span></div>
-                        </div>
-                        <div class="extras">
-                            <div class="seg chip">
-                                <span class="on"><svg class="icon"><use href="#i-lyrics"/></svg></span>
-                                <span><svg class="icon"><use href="#i-queue"/></svg></span>
-                                <span><svg class="icon"><use href="#i-cinema"/></svg></span>
-                                <span><svg class="icon"><use href="#i-mini"/></svg></span>
-                            </div>
-                            <div class="volp chip"><svg class="icon"><use href="#i-vol"/></svg><span class="vol"></span></div>
+            <!-- The app itself: real screenshots, tilted in 3D, switching between its looks and colors -->
+            <section class="showcase reveal" style="--i:4" aria-label="What Yesify looks like">
+                <div class="stage" id="stage">
+                    <div class="frame">
+                        <canvas class="ring" id="ring" aria-hidden="true"></canvas>
+                        <div class="screen" id="screen">
+                            <img src="/assets/yesify-preview/1-small.webp" srcset="/assets/yesify-preview/1-small.webp 1440w, /assets/yesify-preview/1.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yesify's Home in the Halftone look: My Mix, the daily mixes and a dotted album cover" class="on" fetchpriority="high" decoding="async">
+                            <img src="/assets/yesify-preview/2-small.webp" srcset="/assets/yesify-preview/2-small.webp 1440w, /assets/yesify-preview/2.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yesify's Home in the Liquid glass look, in the cover's orange" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/3-small.webp" srcset="/assets/yesify-preview/3-small.webp 1440w, /assets/yesify-preview/3.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Moods and genres, each with its own dotted card" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/4-small.webp" srcset="/assets/yesify-preview/4-small.webp 1440w, /assets/yesify-preview/4.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Halftone in an orange accent taken from the cover" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/5-small.webp" srcset="/assets/yesify-preview/5-small.webp 1440w, /assets/yesify-preview/5.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="A daily mix page in Liquid glass, in red" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/6-small.webp" srcset="/assets/yesify-preview/6-small.webp 1440w, /assets/yesify-preview/6.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Halftone with a blue theme color" loading="lazy" decoding="async">
+                            <div class="glare" aria-hidden="true"></div>
                         </div>
                     </div>
                 </div>
-                <p class="caption">An album opening (songs you haven't saved are grayed), then lyrics following the song word by word. (Artist and songs here are made up.)</p>
+                <div class="looks"><div class="pill" id="looks" role="tablist" aria-label="Looks"></div></div>
+                <p class="caption" id="lookCaption" aria-live="polite"></p>
             </section>
 
             <!-- What's new -->
-            <section class="block" id="whats-new" style="scroll-margin-top:72px">
+            <section class="block" id="whats-new" style="scroll-margin-top:84px">
                 <div class="block-head reveal">
-                    <div>
-                        <h2>New in this version</h2>
-                        <p>A whole new look: bolder, glassier, and faster everywhere.</p>
-                    </div>
+                    <h2>New in <em>this version</em></h2>
+                    <p>A second look, mixes made by Yesify, and a lot less memory.</p>
                     <a class="see-all" href="https://github.com/YesD3v/Yesify-Desktop-App/releases/latest" target="_blank" rel="noopener noreferrer">Full release notes &rsaquo;</a>
                 </div>
                 <div class="cards">
-                    <div class="glass card reveal" style="--i:0">
+                    <div class="panel card reveal" style="--i:0">
                         <div class="ci"><svg class="icon"><use href="#i-sparkle"/></svg></div>
-                        <h3>A bolder, glassier look</h3>
-                        <p>Vivid cover-colored backdrop, rounded glass panels, a floating player bar, thick icons and heavy type. And a new logo.</p>
+                        <h3>Halftone or Liquid glass</h3>
+                        <p>Pick a look in Settings. Halftone is near black with one accent color and a big album cover in dots that move with the beat.</p>
                     </div>
-                    <div class="glass card reveal" style="--i:1">
-                        <div class="ci"><svg class="icon"><use href="#i-cinema"/></svg></div>
-                        <h3>Cinema</h3>
-                        <p>The whole window becomes the song: a big cover, the title and controls, and huge lyrics that fade into the background.</p>
-                    </div>
-                    <div class="glass card reveal" style="--i:2">
-                        <div class="ci"><svg class="icon"><use href="#i-lib"/></svg></div>
-                        <h3>A smarter Library</h3>
-                        <p>Every album your saved songs come from, filter chips, search that finds songs, grid or list, and pins to keep favorites on top.</p>
-                    </div>
-                    <div class="glass card reveal" style="--i:3">
+                    <div class="panel card reveal" style="--i:1">
                         <div class="ci"><svg class="icon"><use href="#i-palette"/></svg></div>
-                        <h3>Your background</h3>
-                        <p>The album cover or your own colors, tint and brightness, and an optional slow motion with a frame-rate cap.</p>
+                        <h3>Your color, or the cover's</h3>
+                        <p>The accent follows the album playing, or stays on a color you pick from a color wheel.</p>
                     </div>
-                    <div class="glass card reveal" style="--i:4">
+                    <div class="panel card reveal" style="--i:2">
+                        <div class="ci"><svg class="icon"><use href="#i-shuffle2"/></svg></div>
+                        <h3>Our own mixes</h3>
+                        <p>My Mix, daily mixes, On Repeat, Rewind and a mix for each artist you love, built from what you actually play.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:3">
+                        <div class="ci"><svg class="icon"><use href="#i-layers"/></svg></div>
+                        <h3>Covers made for Yesify</h3>
+                        <p>Every mix, chart and genre gets its own dotted cover: a controller for Gaming, a saxophone for Jazz, and so on.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:4">
+                        <div class="ci"><svg class="icon"><use href="#i-clock"/></svg></div>
+                        <h3>A calmer sleep screen</h3>
+                        <p>A clock, the cover or the dots, in your look and color, using almost no power.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:5">
                         <div class="ci"><svg class="icon"><use href="#i-bolt"/></svg></div>
-                        <h3>Faster and lighter</h3>
-                        <p>Songs start sooner (they're looked up while you hover), pages open without stutter, and a lot less memory is used.</p>
-                    </div>
-                    <div class="glass card reveal" style="--i:5">
-                        <div class="ci"><svg class="icon"><use href="#i-taskbar"/></svg></div>
-                        <h3>Taskbar controls</h3>
-                        <p>Previous, play / pause, next and mute right under the window preview when you hover Yesify in the taskbar.</p>
+                        <h3>A third less memory</h3>
+                        <p>Same pixels, same smoothness, no frame cap. Minimized, Yesify uses almost nothing.</p>
                     </div>
                 </div>
             </section>
 
             <!-- Everything else -->
-            <section class="block">
-                <div class="block-head reveal"><div><h2>Everything you'd expect</h2><p>And a few things you wouldn't.</p></div></div>
-                <div class="glass features reveal">
+            <section class="block" id="features" style="scroll-margin-top:84px">
+                <div class="block-head reveal"><h2>Everything you'd <em>expect</em></h2><p>And a few things you wouldn't.</p></div>
+                <div class="panel features reveal">
                     <div class="feat"><svg class="icon ci"><use href="#i-block"/></svg><div><b>No account, no ads</b><span>Unlimited skips, nothing to sign up for, no telemetry.</span></div></div>
                     <div class="feat"><svg class="icon ci"><use href="#i-link"/></svg><div><b>Your Spotify playlists</b><span>Paste a playlist, album or song link and play it, however long it is.</span></div></div>
                     <div class="feat"><svg class="icon ci"><use href="#i-heart"/></svg><div><b>Your library</b><span>Liked Songs, your own playlists and every album you love, kept on your PC.</span></div></div>
@@ -735,17 +495,17 @@
             </section>
 
             <!-- Quick start -->
-            <section class="block">
-                <div class="block-head reveal"><div><h2>Up and running in a minute</h2></div></div>
+            <section class="block" id="start" style="scroll-margin-top:84px">
+                <div class="block-head reveal"><h2>Up and running in <em>a minute</em></h2></div>
                 <div class="steps">
-                    <div class="glass step reveal" style="--i:0"><b>Download</b><span data-for="exe">Grab <code>Yesify.exe</code> and run it. One portable file: no installer, no .NET, nothing to set up.</span><span data-for="apk" hidden>Grab <code>Yesify.apk</code> on your phone and open it.</span></div>
-                    <div class="glass step reveal" style="--i:1"><b data-for="exe">Let it run</b><b data-for="apk" hidden>Let it install</b><span data-for="exe">If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b> (the exe isn't code-signed).</span><span data-for="apk" hidden>When Android asks, allow installs from your browser or Files app, then tap <b>Install</b>. From then on, Yesify updates itself.</span></div>
-                    <div class="glass step reveal" style="--i:2"><b>Play anything</b><span>Search YouTube Music, open Explore, or click <b>Import</b> in your Library and paste a Spotify link.</span></div>
+                    <div class="panel step reveal" style="--i:0"><b>Download</b><span data-for="exe">Grab <code>Yesify.exe</code> and run it. One portable file: no installer, no .NET, nothing to set up.</span><span data-for="apk" hidden>Grab <code>Yesify.apk</code> on your phone and open it.</span></div>
+                    <div class="panel step reveal" style="--i:1"><b data-for="exe">Let it run</b><b data-for="apk" hidden>Let it install</b><span data-for="exe">If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b> (the exe isn't code-signed).</span><span data-for="apk" hidden>When Android asks, allow installs from your browser or Files app, then tap <b>Install</b>. From then on, Yesify updates itself.</span></div>
+                    <div class="panel step reveal" style="--i:2"><b>Play anything</b><span>Search YouTube Music, open Explore, or click <b>Import</b> in your Library and paste a Spotify link.</span></div>
                 </div>
             </section>
 
             <section class="block">
-                <div class="glass cta reveal">
+                <div class="panel cta reveal">
                     <div class="grow">
                         <h2>Get Yesify</h2>
                         <p data-for="exe">Your library stays on your PC in <code>%APPDATA%\Yesify</code>.</p><p data-for="apk" hidden>Your library, likes and downloads stay on your phone.</p>
@@ -838,6 +598,7 @@
 
         (function () {
             var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            var root = document.documentElement;
 
             // Sections ease in as they scroll into view.
             var io = new IntersectionObserver(function (entries) {
@@ -847,73 +608,199 @@
             }, { threshold: .12 });
             document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
 
-            // The backdrop takes on a new "artwork" color now and then, like a new song starting.
-            var palettes = [
-                ["#c0123a", "#5b0f3f", "#2a1260"],
-                ["#2338b8", "#5a1fa6", "#0b5a8a"],
-                ["#0d7a6a", "#b8640f", "#3a1450"],
-                ["#b8146e", "#e05a22", "#2b0f4a"]
+            // ── The preview: real screenshots, switching between the looks and colors ──────────────────
+            // wave: the colors flowing around the window and the page, taken from what each screenshot shows.
+            var shots = [
+                { name: "Halftone", caption: "Halftone, colored by the album cover playing", accent: "#f9a4a4", wave: ["#ff4a4a", "#c3001f", "#ff9f94", "#6e0618"] },
+                { name: "Liquid glass", caption: "Liquid glass: the whole window takes on the cover's colors", accent: "#ffbe6e", wave: ["#ffa21f", "#f05f00", "#ffd685", "#9c3300"] },
+                { name: "Genres", caption: "Every mood and genre has its own dotted card, here in a theme color you picked", accent: "#dff5cb", wave: ["#dff5cb", "#86cc55", "#2f8a45", "#c4f27a"] },
+                { name: "Cover color", caption: "Halftone follows each song: a new cover, a new accent", accent: "#f9cfa4", wave: ["#ffc98f", "#ff8a2a", "#ffe0b8", "#a44700"] },
+                { name: "Mix page", caption: "Daily mixes built from what you actually play", accent: "#ff8f8f", wave: ["#ff3346", "#d00000", "#ff8270", "#780000"] },
+                { name: "Theme color", caption: "Or keep one color you like, from the color wheel in Settings", accent: "#a9c4ff", wave: ["#a9c4ff", "#4f7dff", "#8d66ff", "#1f3aa0"] }
             ];
-            var p = 0, root = document.documentElement;
-            function setPalette(i) {
-                root.style.setProperty("--a", palettes[i][0]);
-                root.style.setProperty("--b", palettes[i][1]);
-                root.style.setProperty("--c", palettes[i][2]);
-            }
-            if (!still) setInterval(function () { p = (p + 1) % palettes.length; setPalette(p); }, 9000);
+            var HOLD = 5200;
+            var imgs = document.querySelectorAll("#screen img");
+            var looks = document.getElementById("looks");
+            var caption = document.getElementById("lookCaption");
+            var current = -1, timer = null, visible = true;
 
-            // The mock window: the page loads in (skeleton → content), lyrics follow the song.
-            var win = document.getElementById("appWindow");
-            var lines = [
-                "City lights are humming low",
-                "Every window paints a glow",
-                "~",
-                "Drive until the morning comes",
-                "Static hearts and silver drums",
-                "Afterglow, afterglow",
-                "Take the long way, take it slow",
-                "We were made for streets like these",
-                "Afterglow, afterglow"
-            ];
-            var ol = document.getElementById("lyricLines");
-            lines.forEach(function (t) {
-                var li = document.createElement("li");
-                if (t === "~") { li.className = "brk"; li.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>'; }
-                else { var w = document.createElement("span"); w.className = "words"; w.textContent = t; li.appendChild(w); }
-                ol.appendChild(li);
+            shots.forEach(function (s, i) {
+                var b = document.createElement("button");
+                b.type = "button"; b.setAttribute("role", "tab");
+                b.style.setProperty("--dot", s.accent);
+                b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
+                b.addEventListener("click", function () { show(i); });
+                looks.appendChild(b);
             });
-            var items = ol.children, active = -1, timer = null;
-            var fill = document.getElementById("seekFill"), now = document.getElementById("seekNow");
+            looks.style.setProperty("--hold", HOLD + "ms");
 
-            function step() {
-                if (active >= 0) { items[active].classList.remove("on"); items[active].classList.add("past"); }
-                active = (active + 1) % items.length;
-                if (active === 0) for (var i = 0; i < items.length; i++) items[i].classList.remove("past");
-                var li = items[active];
-                li.style.setProperty("--dur", (lines[active] === "~" ? 2.2 : 2.4 + lines[active].length * .02) + "s");
-                li.classList.add("on");
-                // Like the app: the line being sung sits about a third of the way down.
-                ol.style.transform = "translateY(" + (-li.offsetTop + ol.parentNode.clientHeight * .3) + "px)";
-                var secs = 48 + active * 14;
-                fill.style.width = (secs / 221 * 100) + "%";
-                now.textContent = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
-                timer = setTimeout(step, lines[active] === "~" ? 2300 : 2700);
-            }
-
-            function play() {
-                if (still) { win.classList.add("loaded"); step(); clearTimeout(timer); return; }
-                win.classList.remove("loaded");
-                setTimeout(function () { win.classList.add("loaded"); }, 1700); // the page arrives
-                if (!timer) step();
-            }
-
-            // Run while the window is on screen; replay the page loading each time it comes back.
-            new IntersectionObserver(function (entries) {
-                entries.forEach(function (e) {
-                    if (e.isIntersecting) play();
-                    else { clearTimeout(timer); timer = null; }
+            function show(i) {
+                if (i === current) return;
+                current = i;
+                var s = shots[i];
+                imgs.forEach(function (im, k) { im.classList.toggle("on", k === i); });
+                [].forEach.call(looks.children, function (b, k) {
+                    b.classList.toggle("on", k === i);
+                    b.setAttribute("aria-selected", String(k === i));
+                    // restart the little progress bar
+                    var bar = b.querySelector(".bar"); bar.replaceWith(bar.cloneNode());
                 });
-            }, { threshold: .35 }).observe(win);
+                caption.textContent = s.caption;
+                root.style.setProperty("--accent", s.accent);
+                root.style.setProperty("--a", s.wave[0]);
+                root.style.setProperty("--b", s.wave[1]);
+                root.style.setProperty("--c", s.wave[3]);
+                waves.forEach(function (w) { w.colors(s.wave); });
+                // the next screenshot loads while this one shows
+                var next = imgs[(i + 1) % imgs.length];
+                if (next.loading === "lazy") next.loading = "eager";
+                schedule();
+            }
+            function schedule() {
+                clearTimeout(timer);
+                if (still || !visible) return;
+                timer = setTimeout(function () { show((current + 1) % shots.length); }, HOLD);
+            }
+
+            // ── Waves of color: thick, smooth bands flowing around the page edges and the window ─────────
+            var waves = [];
+            function Wave(canvas, ring) {
+                var gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, alpha: true });
+                if (!gl) return null;
+                var vs = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
+                var fs = [
+                    "precision highp float;",
+                    "uniform vec2 uRes; uniform float uScale, uTime, uRing, uK; uniform vec3 uBox, uC0, uC1, uC2, uC3;",
+                    "float box(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }",
+                    "vec3 pal(float s){ s = fract(s) * 4.; float f = smoothstep(0., 1., fract(s));",
+                    "  if (s < 1.) return mix(uC0, uC1, f); if (s < 2.) return mix(uC1, uC2, f); if (s < 3.) return mix(uC2, uC3, f); return mix(uC3, uC0, f); }",
+                    "void main(){",
+                    "  vec2 size = uRes / uScale; vec2 p = gl_FragCoord.xy / uScale - size * .5;",
+                    "  float d, base, room;",
+                    "  vec2 hb = uRing > .5 ? uBox.xy : size * .5;",
+                    "  if (uRing > .5) { d = box(p, uBox.xy, uBox.z); base = 30.; room = min(size.x * .5 - uBox.x, size.y * .5 - uBox.y); }",
+                    "  else { d = -box(p, size * .5, 0.); base = 13.; room = 1e5; }",
+                    "  vec2 n = p / hb;",
+                    "  float a = atan(n.y, n.x) / 6.2831853 + .5;",
+                    "  float t = uTime;",
+                    "  float bottom = smoothstep(-.35, -1., n.y);",
+                    "  float w = .5 * sin(6.2831853 * (3. * a) + t * .55) + .3 * sin(6.2831853 * (5. * a) - t * .8) + .2 * sin(6.2831853 * (9. * a) + t * 1.3);",
+                    "  float T = (base + bottom * (uRing > .5 ? 26. : 34.)) * (1. + .38 * w) * uK;",
+                    "  float x = max(d, 0.) / T;",
+                    "  vec3 col = pal(a * 2. + t * .035 + x * .18 + .08 * sin(t * .4 + a * 12.566));",
+                    // 3D: the band is a rounded ridge, lit from above-inside; a bright rim where it meets the page
+                    "  float ridge = sqrt(max(1. - pow(x * 1.9 - .95, 2.), 0.));",
+                    "  float rim = exp(-pow((x - .86) / .07, 2.));",
+                    "  float shade = .5 + .5 * ridge;",
+                    "  col = col * shade + rim * .35 * mix(col, vec3(1.), .6) + pow(ridge, 6.) * .12;",
+                    "  float aa = 1.2 / T;",
+                    "  float body = 1. - smoothstep(1. - aa, 1. + aa, x);",
+                    "  float glow = (1. - body) * exp(-(x - 1.) * 3.2) * .42;",
+                    "  float alpha = body * .96 + glow;",
+                    "  if (uRing > .5) alpha *= 1. - smoothstep(room * .72, room, d);",
+                    "  vec3 c = body > 0. ? col : pal(a * 2. + t * .035);",
+                    "  gl_FragColor = vec4(c * alpha, alpha);",
+                    "}"
+                ].join("\n");
+                function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+                var pr = gl.createProgram();
+                try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); } catch (e) { console.warn(e); return null; }
+                gl.linkProgram(pr); gl.useProgram(pr);
+                var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+                var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+                var U = {}; ["uRes", "uScale", "uTime", "uRing", "uK", "uBox", "uC0", "uC1", "uC2", "uC3"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+                gl.uniform1f(U.uRing, ring ? 1 : 0);
+                gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+                var cur = null, target = null, scale = 1, w = 0, h = 0, box = [0, 0, 18], thick = 1;
+                function rgb(hex) { var v = parseInt(hex.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
+                function size() {
+                    // the ring canvas sits inside a transformed element: use its layout size, not the tilted box
+                    var cw = ring ? canvas.offsetWidth : window.innerWidth, ch = ring ? canvas.offsetHeight : window.innerHeight;
+                    scale = Math.min(window.devicePixelRatio || 1, 2);
+                    w = Math.round(cw * scale); h = Math.round(ch * scale);
+                    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+                    if (ring) { box = [canvas.parentNode.offsetWidth / 2, canvas.parentNode.offsetHeight / 2, 18]; }
+                    // thinner bands on small screens
+                    thick = Math.max(.5, Math.min(1, (ring ? canvas.parentNode.offsetWidth : cw) / 1100));
+                    gl.viewport(0, 0, w, h);
+                }
+                size();
+                return {
+                    on: true,
+                    resize: size,
+                    colors: function (list) { target = list.map(rgb); if (!cur) cur = target.map(function (c) { return c.slice(); }); },
+                    draw: function (t, k) {
+                        if (!cur) return;
+                        for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) cur[i][j] += (target[i][j] - cur[i][j]) * k;
+                        gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uScale, scale); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uK, thick);
+                        gl.uniform3f(U.uBox, box[0], box[1], box[2]);
+                        gl.uniform3fv(U.uC0, cur[0]); gl.uniform3fv(U.uC1, cur[1]); gl.uniform3fv(U.uC2, cur[2]); gl.uniform3fv(U.uC3, cur[3]);
+                        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+                        gl.drawArrays(gl.TRIANGLES, 0, 3);
+                    }
+                };
+            }
+            var edges = Wave(document.getElementById("edges"), false);
+            var ring = Wave(document.getElementById("ring"), true);
+            if (edges) waves.push(edges);
+            if (ring) waves.push(ring);
+            window.addEventListener("resize", function () { waves.forEach(function (w) { w.resize(); }); if (still) frame(performance.now()); });
+
+            // ── 3D tilt: the window leans back until it scrolls up into view, and follows the pointer ────
+            var stage = document.getElementById("stage");
+            var screen = document.getElementById("screen");
+            var showcase = stage.parentNode;
+            var aim = { x: 0, y: 0 }, at = { x: 0, y: 0, lean: 1 }, hover = false;
+            showcase.addEventListener("pointermove", function (e) {
+                if (e.pointerType !== "mouse") return;
+                var r = stage.getBoundingClientRect();
+                aim.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+                aim.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+                screen.style.setProperty("--gx", ((aim.x + 1) * 50) + "%");
+                screen.style.setProperty("--gy", ((aim.y + 1) * 50) + "%");
+                hover = true;
+            }, { passive: true });
+            showcase.addEventListener("pointerleave", function () { aim.x = aim.y = 0; hover = false; });
+
+            function lean() {
+                var r = stage.getBoundingClientRect(), vh = window.innerHeight;
+                return Math.max(0, Math.min(1, (r.top - vh * .1) / (vh * .62)));
+            }
+            function place(k) {
+                var l = lean();
+                at.x += (aim.x - at.x) * k; at.y += (aim.y - at.y) * k; at.lean += (l - at.lean) * Math.min(1, k * 1.6);
+                stage.style.transform =
+                    "rotateX(" + (at.lean * 24 - at.y * 7).toFixed(3) + "deg) rotateY(" + (at.x * 9).toFixed(3) + "deg) " +
+                    "translateZ(" + (-at.lean * 40).toFixed(2) + "px) scale(" + (1 - at.lean * .06).toFixed(4) + ")";
+            }
+
+            // One loop for the tilt and both waves; it rests while the tab is hidden (the browser stops it).
+            var t0 = performance.now(), last = t0, ringSeen = true;
+            function frame(now) {
+                var dt = Math.min(.1, (now - last) / 1000); last = now;
+                var k = 1 - Math.exp(-dt * 6);
+                var t = (now - t0) / 1000;
+                if (edges) edges.draw(t, 1 - Math.exp(-dt * 1.6));
+                if (ring && ringSeen) ring.draw(t, 1 - Math.exp(-dt * 1.6));
+                place(k);
+            }
+            function loop(now) { frame(now); requestAnimationFrame(loop); }
+
+            if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+                ringSeen = visible = en[0].isIntersecting;
+                looks.classList.toggle("paused", !visible);
+                schedule();
+            }).observe(showcase);
+
+            show(0);
+            if (still) {
+                // no motion: still frames, redrawn when a screenshot is picked
+                place(1);
+                frame(performance.now());
+                looks.addEventListener("click", function () { setTimeout(function () { waves.forEach(function (w) { w.draw(0, 1); }); }, 0); });
+            } else requestAnimationFrame(loop);
         })();
     </script>
 
