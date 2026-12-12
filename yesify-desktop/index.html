@@ -88,7 +88,9 @@
 
         /* ── Backdrop: a dark page with the preview's colors glowing up from behind it ─────────────── */
 
-        .backdrop { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; background: #070807; }
+        /* top + the largest viewport height: on iOS Safari the toolbar slides away and the screen grows;
+           inset: 0 left a black strip at the bottom then */
+        .backdrop { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; z-index: -2; overflow: hidden; pointer-events: none; background: #070807; }
         .backdrop .glow {
             position: absolute; border-radius: 50%; filter: blur(110px); will-change: transform;
             transition: background 1.6s var(--ease);
@@ -97,6 +99,9 @@
         .glow.g2 { width: 50vw; height: 50vh; left: -14vw; top: -18vh; background: var(--c); opacity: .5; animation: drift2 30s ease-in-out infinite alternate; }
         .glow.g3 { width: 46vw; height: 46vh; right: -12vw; top: 4vh; background: var(--c); opacity: .35; animation: drift1 34s ease-in-out infinite alternate-reverse; }
         .backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, transparent 30%, rgba(4, 5, 4, .75) 100%); }
+        @media (max-aspect-ratio: 4/5) {
+            .backdrop::after { background: radial-gradient(150% 55% at 50% 0%, transparent 35%, rgba(4, 5, 4, .55) 100%); }
+        }
         .noise {
             position: absolute; inset: 0; z-index: 1; opacity: .05; mix-blend-mode: overlay;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -192,12 +197,17 @@
 
         .hero { padding: 64px 0 46px; text-align: center; display: flex; flex-direction: column; align-items: center; }
         .badge-new {
-            display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px;
-            font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none;
+            display: inline-flex; align-items: stretch; gap: 10px; padding: 3px 14px 3px 3px; border-radius: 999px;
+            font-size: 13px; line-height: 20px; font-weight: 600; color: var(--subtle); text-decoration: none; max-width: 100%;
             background: var(--panel); border: 1px solid var(--border); transition: border-color .2s, color .2s;
         }
         .badge-new:hover { color: #fff; border-color: var(--border-strong); }
-        .badge-new b { padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #0b0c0b; font-size: 12px; transition: background 1.2s var(--ease); }
+        .badge-new b {
+            display: flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: #0b0c0b;
+            font-size: 11px; letter-spacing: .06em; text-transform: uppercase; transition: background 1.2s var(--ease);
+        }
+        .badge-new .txt { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge-new .short { display: none; }
         .hero h1 { font-size: clamp(42px, 6.4vw, 72px); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; margin: 22px 0 18px; max-width: 900px; }
         .hero h1 em { font-style: normal; color: var(--accent); transition: color 1.2s var(--ease); }
         .hero p.lead { font-size: 18px; color: var(--subtle); max-width: 640px; }
@@ -208,12 +218,22 @@
         .showcase { margin: 6px 0 90px; perspective: 1800px; perspective-origin: 50% 20%; }
         .stage { position: relative; transform-style: preserve-3d; will-change: transform; }
         .frame {
-            position: relative; border-radius: 18px; transform-style: preserve-3d;
+            position: relative; border-radius: clamp(8px, 1.5vw, 18px); transform-style: preserve-3d;
             aspect-ratio: 1440 / 900;
         }
+        /* Android: the same screenshots idea in a phone */
+        .frame.phone {
+            /* the screen's corners are the Pixel 6's own (28 px on its 1080 px wide screen, from the phone),
+               the body's follow them around the bezel */
+            --sw: min(300px, 70vw); --sr: calc((var(--sw) - 16px) * .0259);
+            aspect-ratio: auto; width: var(--sw); margin: 0 auto; padding: 8px; border-radius: calc(var(--sr) + 8px);
+            background: linear-gradient(155deg, #34363a, #0d0e0f 35%, #18191b 70%, #2c2e31);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 60px 120px -30px rgba(0, 0, 0, .9), inset 0 0 0 1px rgba(255, 255, 255, .08);
+        }
+        .frame.phone .screen { position: relative; inset: auto; aspect-ratio: 1080 / 2220; border-radius: var(--sr); box-shadow: 0 0 0 1px rgba(0, 0, 0, .8); }
         /* the band of color flowing around the window (WebGL, see the script) */
         .screen {
-            position: absolute; inset: 0; border-radius: 18px; overflow: hidden;
+            position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
             background: #0a0b0a;
             box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 60px 140px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .12);
             transform: translateZ(0);
@@ -299,6 +319,15 @@
             .titlebar .wrap { grid-template-columns: 1fr auto; }
         }
         @media (max-width: 760px) {
+            .badge-new .long { display: none; }
+            .badge-new .short { display: inline; }
+            .meta > span:first-child { flex-basis: 100%; justify-content: center; }
+            .meta > span:nth-child(2)::before, .meta > span:nth-child(4)::before { display: none; }
+            .showcase { margin-bottom: 70px; }
+            .looks .pill { gap: 0; padding: 3px; }
+            .looks button { padding: 7px 9px; gap: 6px; font-size: 12.5px; }
+            .looks button i { width: 8px; height: 8px; }
+            .looks button.on .bar { display: none; }
             .hero { padding-top: 34px; }
             .hero p.lead { font-size: 16px; }
             .looks .pill { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
@@ -391,9 +420,9 @@
         <div class="wrap">
 
             <section class="hero">
-                <a class="badge-new reveal" href="#whats-new"><b>New</b> Halftone, your own mixes &amp; less memory <span>&rarr;</span></a>
+                <a class="badge-new reveal" href="#whats-new"><b>New</b><span class="txt"><span class="long">Import from Apple Music, SoundCloud &amp; Deezer</span><span class="short">Import from more apps</span></span></a>
                 <h1 class="reveal" style="--i:1">Your music, lyrics and <em>mixes</em> in one player.</h1>
-                <p class="lead reveal" style="--i:2">All of YouTube Music and your Spotify playlists in a fast, native player for Windows and Android. No account, no Premium, no ads, unlimited skips.</p>
+                <p class="lead reveal" style="--i:2">All of YouTube Music and your playlists from Spotify, Apple Music and more in a fast, native player for Windows and Android. No account, no Premium, no ads, unlimited skips.</p>
                 <div class="actions reveal" style="--i:3">
                     <div class="dl">
                         <a class="btn dl-main" href="https://github.com/YesD3v/Yesify-Desktop-App/releases/latest/download/Yesify.exe">
@@ -419,7 +448,7 @@
             <!-- The app itself: real screenshots, tilted in 3D, switching between its looks and colors -->
             <section class="showcase reveal" style="--i:4" aria-label="What Yesify looks like">
                 <div class="stage" id="stage">
-                    <div class="frame">
+                    <div class="frame" data-for="exe">
                         <div class="screen" id="screen">
                             <img src="/assets/yesify-preview/1-small.webp" srcset="/assets/yesify-preview/1-small.webp 1440w, /assets/yesify-preview/1.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yesify's Home in the Halftone look: My Mix, the daily mixes and a dotted album cover" class="on" fetchpriority="high" decoding="async">
                             <img src="/assets/yesify-preview/2-small.webp" srcset="/assets/yesify-preview/2-small.webp 1440w, /assets/yesify-preview/2.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yesify's Home in the Liquid glass look, in the cover's orange" loading="lazy" decoding="async">
@@ -427,6 +456,15 @@
                             <img src="/assets/yesify-preview/4-small.webp" srcset="/assets/yesify-preview/4-small.webp 1440w, /assets/yesify-preview/4.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Halftone in an orange accent taken from the cover" loading="lazy" decoding="async">
                             <img src="/assets/yesify-preview/5-small.webp" srcset="/assets/yesify-preview/5-small.webp 1440w, /assets/yesify-preview/5.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="A daily mix page in Liquid glass, in red" loading="lazy" decoding="async">
                             <img src="/assets/yesify-preview/6-small.webp" srcset="/assets/yesify-preview/6-small.webp 1440w, /assets/yesify-preview/6.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Halftone with a blue theme color" loading="lazy" decoding="async">
+                            <div class="glare" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                    <div class="frame phone" data-for="apk" hidden>
+                        <div class="screen" id="phoneScreen">
+                            <img src="/assets/yesify-preview/android/android-1-small.webp" srcset="/assets/yesify-preview/android/android-1-small.webp 540w, /assets/yesify-preview/android/android-1.webp 1080w" sizes="300px" width="1080" height="2220" alt="Yesify for Android playing Runaway by Kanye West" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/android/android-2-small.webp" srcset="/assets/yesify-preview/android/android-2-small.webp 540w, /assets/yesify-preview/android/android-2.webp 1080w" sizes="300px" width="1080" height="2220" alt="Kanye West's artist page in Yesify for Android" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/android/android-3-small.webp" srcset="/assets/yesify-preview/android/android-3-small.webp 540w, /assets/yesify-preview/android/android-3.webp 1080w" sizes="300px" width="1080" height="2220" alt="The album Graduation in Yesify for Android" loading="lazy" decoding="async">
+                            <img src="/assets/yesify-preview/android/android-4-small.webp" srcset="/assets/yesify-preview/android/android-4-small.webp 540w, /assets/yesify-preview/android/android-4.webp 1080w" sizes="300px" width="1080" height="2220" alt="My Beautiful Dark Twisted Fantasy, ready to download, in Yesify for Android" loading="lazy" decoding="async">
                             <div class="glare" aria-hidden="true"></div>
                         </div>
                     </div>
@@ -565,6 +603,8 @@
                     dl.querySelectorAll("[data-kind]").forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.kind === k)); });
                 });
                 document.querySelectorAll("[data-for]").forEach(function (el) { el.hidden = el.dataset.for !== k; });
+                document.documentElement.dataset.kind = k;
+                document.dispatchEvent(new CustomEvent("yesify:kind", { detail: k }));
             }
 
             function close(dl) {
@@ -608,29 +648,47 @@
 
             // ── The preview: real screenshots, switching between the looks and colors ──────────────────
             // wave: the colors flowing around the window and the page, taken from what each screenshot shows.
-            var shots = [
-                { name: "Halftone", caption: "Halftone, colored by the album cover playing", accent: "#f9a4a4", wave: ["#ff4a4a", "#c3001f", "#ff9f94", "#6e0618"] },
-                { name: "Liquid glass", caption: "Liquid glass: the whole window takes on the cover's colors", accent: "#ffbe6e", wave: ["#ffa21f", "#f05f00", "#ffd685", "#9c3300"] },
-                { name: "Genres", caption: "Every mood and genre has its own dotted card, here in a theme color you picked", accent: "#dff5cb", wave: ["#dff5cb", "#86cc55", "#2f8a45", "#c4f27a"] },
-                { name: "Cover color", caption: "Halftone follows each song: a new cover, a new accent", accent: "#f9cfa4", wave: ["#ffc98f", "#ff8a2a", "#ffe0b8", "#a44700"] },
-                { name: "Mix page", caption: "Daily mixes built from what you actually play", accent: "#ff8f8f", wave: ["#ff3346", "#d00000", "#ff8270", "#780000"] },
-                { name: "Theme color", caption: "Or keep one color you like, from the color wheel in Settings", accent: "#a9c4ff", wave: ["#a9c4ff", "#4f7dff", "#8d66ff", "#1f3aa0"] }
-            ];
+            // Two sets: the Windows window, and the phone when the Android download is picked.
+            var sets = {
+                exe: { screen: "screen", shots: [
+                    { name: "Halftone", caption: "Halftone, colored by the album cover playing", accent: "#f9a4a4", wave: ["#ff4a4a", "#c3001f", "#ff9f94", "#6e0618"] },
+                    { name: "Liquid glass", caption: "Liquid glass: the whole window takes on the cover's colors", accent: "#ffbe6e", wave: ["#ffa21f", "#f05f00", "#ffd685", "#9c3300"] },
+                    { name: "Genres", caption: "Every mood and genre has its own dotted card, here in a theme color you picked", accent: "#dff5cb", wave: ["#dff5cb", "#86cc55", "#2f8a45", "#c4f27a"] },
+                    { name: "Cover color", caption: "Halftone follows each song: a new cover, a new accent", accent: "#f9cfa4", wave: ["#ffc98f", "#ff8a2a", "#ffe0b8", "#a44700"] },
+                    { name: "Mix page", caption: "Daily mixes built from what you actually play", accent: "#ff8f8f", wave: ["#ff3346", "#d00000", "#ff8270", "#780000"] },
+                    { name: "Theme color", caption: "Or keep one color you like, from the color wheel in Settings", accent: "#a9c4ff", wave: ["#a9c4ff", "#4f7dff", "#8d66ff", "#1f3aa0"] }
+                ] },
+                apk: { screen: "phoneScreen", shots: [
+                    { name: "Now playing", caption: "The song playing, big and simple, with its lyrics a tap away", accent: "#f9a4a4", wave: ["#ff3346", "#d00000", "#ff8270", "#780000"] },
+                    { name: "Artists", caption: "Every artist's top songs, albums and a radio", accent: "#f6a3c8", wave: ["#ff7aa8", "#c2185b", "#ffb3c7", "#5c0a2e"] },
+                    { name: "Albums", caption: "Whole albums, straight from YouTube Music", accent: "#d9a8ff", wave: ["#c77dff", "#7b2cbf", "#ff9ecf", "#3c096c"] },
+                    { name: "Offline", caption: "Download any album or playlist to play it without internet", accent: "#ff9b9b", wave: ["#ff4a4a", "#c3001f", "#ff9f94", "#6e0618"] }
+                ] }
+            };
             var HOLD = 5200;
-            var imgs = document.querySelectorAll("#screen img");
             var looks = document.getElementById("looks");
             var caption = document.getElementById("lookCaption");
-            var current = -1, timer = null, visible = true;
-
-            shots.forEach(function (s, i) {
-                var b = document.createElement("button");
-                b.type = "button"; b.setAttribute("role", "tab");
-                b.style.setProperty("--dot", s.accent);
-                b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
-                b.addEventListener("click", function () { show(i); });
-                looks.appendChild(b);
-            });
+            var shots, imgs, current = -1, timer = null, visible = true;
             looks.style.setProperty("--hold", HOLD + "ms");
+
+            function useSet(k) {
+                var set = sets[k] || sets.exe;
+                if (set.shots === shots) return;
+                shots = set.shots;
+                imgs = document.querySelectorAll("#" + set.screen + " img");
+                looks.innerHTML = "";
+                shots.forEach(function (s, i) {
+                    var b = document.createElement("button");
+                    b.type = "button"; b.setAttribute("role", "tab");
+                    b.style.setProperty("--dot", s.accent);
+                    b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
+                    b.addEventListener("click", function () { show(i); });
+                    looks.appendChild(b);
+                });
+                current = -1;
+                imgs.forEach(function (im, k) { if (k === 0) im.loading = "eager"; });
+                show(0);
+            }
 
             function show(i) {
                 if (i === current) return;
@@ -717,7 +775,8 @@
                 function size() {
                     // It's all soft color, so a quarter of the pixels look the same and cost far less.
                     var s = .5;
-                    w = Math.max(1, Math.round(window.innerWidth * s)); h = Math.max(1, Math.round(window.innerHeight * s));
+                    // the backdrop's own size: the largest viewport on phones, so the toolbar hiding changes nothing
+                    w = Math.max(1, Math.round((canvas.clientWidth || window.innerWidth) * s)); h = Math.max(1, Math.round((canvas.clientHeight || window.innerHeight) * s));
                     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
                     gl.viewport(0, 0, w, h);
                 }
@@ -768,7 +827,6 @@
 
             // ── 3D tilt: the window leans back until it scrolls up into view, and follows the pointer ────
             var stage = document.getElementById("stage");
-            var screen = document.getElementById("screen");
             var showcase = stage.parentNode;
             var aim = { x: 0, y: 0 }, at = { x: 0, y: 0, lean: 1 }, hover = false;
             showcase.addEventListener("pointermove", function (e) {
@@ -776,8 +834,8 @@
                 var r = stage.getBoundingClientRect();
                 aim.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
                 aim.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
-                screen.style.setProperty("--gx", ((aim.x + 1) * 50) + "%");
-                screen.style.setProperty("--gy", ((aim.y + 1) * 50) + "%");
+                stage.style.setProperty("--gx", ((aim.x + 1) * 50) + "%");
+                stage.style.setProperty("--gy", ((aim.y + 1) * 50) + "%");
                 hover = true;
             }, { passive: true });
             showcase.addEventListener("pointerleave", function () { aim.x = aim.y = 0; hover = false; });
@@ -811,7 +869,8 @@
                 schedule();
             }).observe(showcase);
 
-            show(0);
+            useSet(root.dataset.kind);
+            document.addEventListener("yesify:kind", function (e) { useSet(e.detail); if (still) frame(performance.now()); });
             if (still) {
                 // no motion: still frames, redrawn when a screenshot is picked
                 place(1);
