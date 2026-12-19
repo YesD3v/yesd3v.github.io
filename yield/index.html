@@ -270,21 +270,6 @@
         footer a { text-decoration: none; color: var(--subtle); }
         footer a:hover { color: #fff; }
 
-        /* ── The crab ─────────────────────────────────────────────────────────────────────────────── */
-
-        .crab { display: block; overflow: visible; animation: scuttle 3.6s ease-in-out infinite; }
-        .crab .claw, .crab .legs { transform-box: fill-box; }
-        .crab .claw.l { transform-origin: 90% 100%; animation: wave 1.8s ease-in-out infinite; }
-        .crab .claw.r { transform-origin: 10% 100%; animation: wave 1.8s ease-in-out -.9s infinite reverse; }
-        .crab .legs.l { transform-origin: 100% 0; animation: step .45s ease-in-out infinite alternate; }
-        .crab .legs.r { transform-origin: 0 0; animation: step .45s ease-in-out infinite alternate-reverse; }
-        .crab .eyes { transform-box: fill-box; transform-origin: 50% 60%; animation: blink 4.4s infinite; }
-        @keyframes scuttle { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px) translateY(-2px); } }
-        @keyframes wave { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
-        @keyframes step { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-        @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.12); } }
-
-        .hero .crab { width: 168px; margin-bottom: 20px; }
         .versus { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
         .vs { padding: 26px 28px; }
         .vs h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 18px; }
@@ -295,7 +280,7 @@
         .vs .row.us .line i { background: var(--accent); transition: background 1.2s var(--ease); }
         .vs .line span { white-space: nowrap; }
         .fine { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--faint); }
-        @media (max-width: 760px) { .versus { grid-template-columns: 1fr; } .hero .crab { width: 128px; } }
+        @media (max-width: 760px) { .versus { grid-template-columns: 1fr; } }
 
         /* Entrances */
         .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
@@ -396,7 +381,6 @@
                 <a href="#why">Why Yield</a>
                 <a href="#features">Features</a>
                 <a href="#start">Get started</a>
-                <a href="/yesify-desktop">Yesify</a>
                 <a href="/">YesHub</a>
             </nav>
             <div class="tb-right">
@@ -410,19 +394,6 @@
         <div class="wrap">
 
             <section class="hero">
-        <svg class="crab" viewBox="0 0 160 112" aria-hidden="true">
-            <g fill="none" stroke="#b8400f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-                <g class="legs l"><path d="M46 78 30 84 24 98"/><path d="M52 86 40 94 37 106"/><path d="M60 91 53 99 53 109"/></g>
-                <g class="legs r"><path d="M114 78 130 84 136 98"/><path d="M108 86 120 94 123 106"/><path d="M100 91 107 99 107 109"/></g>
-            </g>
-            <g class="claw l"><path d="M44 62 27 48" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M30 50C14 50 6 37 10 23c1-4 5-6 8-3l7 9 2-13c1-4 6-5 9-2 10 12 8 32-6 36Z" fill="#f7702c"/></g>
-            <g class="claw r"><path d="m116 62 17-14" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M130 50c16 0 24-13 20-27-1-4-5-6-8-3l-7 9-2-13c-1-4-6-5-9-2-10 12-8 32 6 36Z" fill="#f7702c"/></g>
-            <path d="M80 44c27 0 45 12 45 27S107 97 80 97 35 86 35 71s18-27 45-27Z" fill="#f7702c"/>
-            <path d="M45 60c8-8 20-11 35-11s27 3 35 11c-9-5-21-7-35-7s-26 2-35 7Z" fill="#ffa066" opacity=".75"/>
-            <g class="eyes"><path d="M66 50V36M94 50V36" stroke="#e0531a" stroke-width="5.5" stroke-linecap="round"/><circle cx="66" cy="33" r="9.5" fill="#fff"/><circle cx="94" cy="33" r="9.5" fill="#fff"/><circle cx="67.5" cy="34" r="5" fill="#160b06"/><circle cx="95.5" cy="34" r="5" fill="#160b06"/><circle cx="69.4" cy="32" r="1.7" fill="#fff"/><circle cx="97.4" cy="32" r="1.7" fill="#fff"/></g>
-            <path d="M71 73c2.6 5 6 7.2 9 7.2s6.4-2.2 9-7.2" fill="none" stroke="#7a2406" stroke-width="3.6" stroke-linecap="round"/>
-            <ellipse cx="56" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/><ellipse cx="104" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/>
-        </svg>
                 <a class="badge-new reveal" href="#why"><b>New</b><span class="txt"><span class="long">Rebuilt from scratch in Rust</span><span class="short">Rebuilt in Rust</span></span></a>
                 <h1 class="reveal" style="--i:1">All of Yesify, rebuilt in <em>Rust</em>.</h1>
                 <p class="lead reveal" style="--i:2">The same music player for Windows, without .NET. All of YouTube Music and your playlists from Spotify, Apple Music and more, in one 8 MB file. No account, no Premium, no ads, unlimited skips.</p>

@@ -231,8 +231,6 @@
 
         .dock-item:hover::after { opacity: 1; translate: -50% 0; }
 
-        .dock-item.off img { filter: grayscale(1) brightness(.5); }
-
         .scroll-hint {
             grid-column: 1 / -1;
             justify-self: center;
@@ -543,18 +541,6 @@
 
         a.app-card:hover .app-cta { color: var(--text); }
         a.app-card:hover .app-cta .icon { transform: translate(3px, -3px); }
-
-        /* Unavailable project: no link, dimmed, labelled */
-
-        .app-card.is-off { cursor: not-allowed; }
-
-        .app-card.is-off .app-banner img,
-        .app-card.is-off .app-icon img { filter: grayscale(1) brightness(.5); }
-
-        .app-card.is-off h3,
-        .app-card.is-off p { opacity: .55; }
-
-        .app-card.is-off .app-cta { color: var(--text-3); }
 
         /* ── Community cards ─────────────────────────────────────── */
 
@@ -1255,7 +1241,7 @@
                     <a class="dock-item inset" href="/yesify" data-tip="Yesify"><img src="/assets/Yesify.png" alt="Yesify"></a>
                     <a class="dock-item inset" href="/yex" data-tip="Yex Executor"><img src="/assets/Yex.png" alt="Yex Executor"></a>
                     <a class="dock-item" href="/YesClient/" data-tip="YesClient"><img src="/assets/YesClient.png" alt="YesClient"></a>
-                    <span class="dock-item off" data-tip="Based Client &middot; unavailable"><img src="/assets/Based.png" alt="Based Client (unavailable)"></span>
+                    <a class="dock-item" href="/yesify-desktop" data-tip="Yesify Desktop"><img src="/assets/Yesify-Desktop.png" alt="Yesify Desktop"></a>
                 </nav>
             </div>
 
@@ -1355,21 +1341,18 @@
                     </div>
                 </a>
 
-                <!-- Based Client: unavailable, intentionally not a link -->
-                <div class="panel app-card is-off reveal" style="--i:10" aria-disabled="true">
-                    <div class="app-banner">
-                        <img src="/assets/Based-Banner.png" alt="" loading="lazy">
-                    </div>
+                <a class="panel app-card reveal" style="--i:10" href="/yesify-desktop">
+                    <div class="app-banner"><img src="/assets/Yesify-Banner.png" alt="" loading="lazy"></div>
                     <div class="app-body">
-                        <div class="app-icon"><img src="/assets/Based.png" alt=""></div>
-                        <h3>Based Client</h3>
-                        <p>Open, un-obfuscated Fabric utility client for 1.21.11. 135 modules.</p>
+                        <div class="app-icon"><img src="/assets/Yesify-Desktop.png" alt=""></div>
+                        <h3>Yesify Desktop</h3>
+                        <p>The music player Yield comes from. It won't get any more updates.</p>
                         <div class="app-foot">
-                            <span class="chip">Minecraft mod</span>
-                            <span class="app-cta"><svg class="icon"><use href="#i-lock"/></svg> Unavailable</span>
+                            <span class="chip">Windows app</span>
+                            <span class="app-cta">Open <svg class="icon"><use href="#i-arrow"/></svg></span>
                         </div>
                     </div>
-                </div>
+                </a>
 
             </div>
         </section>
