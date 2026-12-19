@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070807">
+
+    <title>Yield - Yesify for Windows, Rebuilt in Rust</title>
+
+    <link rel="icon" type="image/png" href="/assets/Yield.png">
+    <link rel="shortcut icon" type="image/png" href="/assets/Yield.png">
+    <link rel="apple-touch-icon" href="/assets/Yield.png">
+
+    <!-- Link previews. Discord: the banner, from oembed.json (Discord only uses an oEmbed thumbnail when the
+         page has no og:image / twitter:image, and other apps don't read oEmbed). Everyone else: the logo PNG,
+         from image_src / itemprop image and the icons above. -->
+    <link rel="alternate" type="application/json+oembed" href="https://yesd3v.github.io/yield/oembed.json" title="Yield">
+    <link rel="image_src" href="https://yesd3v.github.io/assets/Yield.png">
+    <meta itemprop="image"           content="https://yesd3v.github.io/assets/Yield.png">
+
+    <meta name="twitter:card"        content="summary_large_image">
+    <meta name="twitter:title"       content="Yield - Yesify for Windows, Rebuilt in Rust">
+    <meta name="twitter:description" content="Download Yield by yes.dev: Yesify for Windows, rebuilt in Rust. All of YouTube Music and your playlists in one 8 MB file. No account, no ads, unlimited skips.">
+
+    <meta property="og:type"        content="website">
+    <meta property="og:url"         content="https://yesd3v.github.io/yield/">
+    <meta property="og:site_name"   content="Yield">
+    <meta property="og:title"       content="Yield - Yesify for Windows, Rebuilt in Rust">
+    <meta property="og:description" content="Download Yield by yes.dev: Yesify for Windows, rebuilt in Rust. All of YouTube Music and your playlists in one 8 MB file. No account, no ads, unlimited skips.">
+
+    <meta name="description" content="Download Yield by yes.dev: Yesify for Windows, rebuilt in Rust. All of YouTube Music and your playlists in one 8 MB file. No account, no ads, unlimited skips.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <style>
+        /* Liner-style: near black, one soft glow in the colors of whatever the preview shows, a big app window
+           in 3D, and a background of the same colors moving as if a song were playing. */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --text: #fff;
+            --subtle: rgba(255, 255, 255, .68);
+            --faint: rgba(255, 255, 255, .46);
+            --panel: rgba(255, 255, 255, .045);
+            --panel-strong: rgba(255, 255, 255, .07);
+            --raised: rgba(255, 255, 255, .09);
+            --hover: rgba(255, 255, 255, .14);
+            --border: rgba(255, 255, 255, .09);
+            --border-strong: rgba(255, 255, 255, .18);
+            --radius: 16px;
+            --ease: cubic-bezier(.2, .7, .2, 1);
+            --font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            /* the preview's colors (set by the script as it switches) */
+            --accent: #f0b3ad;
+            --a: #e0453a;
+            --b: #8f1a14;
+            --c: #4d0f0c;
+            color-scheme: dark;
+        }
+
+        html { scroll-behavior: smooth; overflow-y: scroll; scrollbar-width: none; -webkit-text-size-adjust: 100%; }
+        html::-webkit-scrollbar { display: none; }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: #070807;
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 15px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        [hidden] { display: none !important; }
+        ::selection { background: var(--accent); color: #000; }
+        a { color: inherit; }
+        img { display: block; max-width: 100%; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+        .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .mark { display: block; fill: #fff; }
+
+        /* ── Backdrop: a dark page with the preview's colors glowing up from behind it ─────────────── */
+
+        /* top + the largest viewport height: on iOS Safari the toolbar slides away and the screen grows;
+           inset: 0 left a black strip at the bottom then */
+        .backdrop { position: fixed; left: 0; right: 0; top: 0; height: 100vh; height: 100lvh; z-index: -2; overflow: hidden; pointer-events: none; background: #070807; }
+        .backdrop .glow {
+            position: absolute; border-radius: 50%; filter: blur(110px); will-change: transform;
+            transition: background 1.6s var(--ease);
+        }
+        .glow.g1 { width: 80vw; height: 60vh; left: 10vw; top: 38vh; background: var(--b); opacity: .55; animation: drift1 24s ease-in-out infinite alternate; }
+        .glow.g2 { width: 50vw; height: 50vh; left: -14vw; top: -18vh; background: var(--c); opacity: .5; animation: drift2 30s ease-in-out infinite alternate; }
+        .glow.g3 { width: 46vw; height: 46vh; right: -12vw; top: 4vh; background: var(--c); opacity: .35; animation: drift1 34s ease-in-out infinite alternate-reverse; }
+        .backdrop::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 0%, transparent 30%, rgba(4, 5, 4, .75) 100%); }
+        @media (max-aspect-ratio: 4/5) {
+            .backdrop::after { background: radial-gradient(150% 55% at 50% 0%, transparent 35%, rgba(4, 5, 4, .55) 100%); }
+        }
+        .noise {
+            position: absolute; inset: 0; z-index: 1; opacity: .05; mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        @keyframes drift1 { to { transform: translate3d(6vw, -4vh, 0) scale(1.08); } }
+        @keyframes drift2 { to { transform: translate3d(8vw, 6vh, 0) scale(.92); } }
+
+        /* The moving color (WebGL, see the script); the soft glows above are only shown without it */
+        .backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .backdrop.gl .glow { display: none; }
+
+        /* ── Custom scrollbar (shared site script) ─────────────────────────────────────────────────── */
+
+        #custom-scrollbar { position: fixed; right: 4px; top: 8px; width: 4px; height: calc(100% - 16px); z-index: 9999; pointer-events: none; }
+        #custom-scrollbar-thumb { position: absolute; left: 0; right: 0; min-height: 28px; border-radius: 999px; background: rgba(255, 255, 255, .3); opacity: 0; transition: opacity .3s ease; }
+        #custom-scrollbar.scrolling #custom-scrollbar-thumb { opacity: 1; }
+
+        .wrap { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+
+        /* ── Header: the name, and the links in one floating pill ──────────────────────────────────── */
+
+        .titlebar { position: sticky; top: 0; z-index: 50; padding: 14px 0; }
+        .titlebar .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+        .brand .mark { width: 26px; fill: var(--accent); transition: fill 1.2s var(--ease); }
+        .pill {
+            display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+            background: rgba(20, 22, 20, .55); border: 1px solid var(--border);
+            backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+        }
+        .pill a { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--subtle); text-decoration: none; transition: background .2s, color .2s; white-space: nowrap; }
+        .pill a:hover { background: var(--raised); color: #fff; }
+        .tb-right { justify-self: end; display: flex; gap: 8px; }
+        .ghost {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+            font-size: 13.5px; font-weight: 600; color: var(--subtle); text-decoration: none;
+            background: rgba(20, 22, 20, .55); border: 1px solid var(--border);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); transition: color .2s, border-color .2s;
+        }
+        .ghost:hover { color: #fff; border-color: var(--border-strong); }
+        .ghost .icon { font-size: 16px; }
+
+        /* ── Buttons ──────────────────────────────────────────────────────────────────────────────── */
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 13px 22px; border-radius: 12px;
+            font: 600 15px/1 var(--font); color: #0b0c0b; text-decoration: none;
+            background: var(--accent);
+            box-shadow: 0 12px 34px -12px var(--accent);
+            transition: background 1.2s var(--ease), transform .15s var(--ease), box-shadow 1.2s var(--ease), filter .2s;
+        }
+        .btn:hover { filter: brightness(1.07); }
+        .btn:active { transform: scale(.97); }
+        .btn .icon { font-size: 18px; stroke-width: 2; }
+        .btn.plain { background: var(--panel-strong); color: #fff; border: 1px solid var(--border); box-shadow: none; }
+        .btn.plain:hover { background: var(--hover); filter: none; }
+
+
+        .meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; row-gap: 6px; margin-top: 22px; font-size: 13px; color: var(--faint); }
+        .meta > span { display: inline-flex; align-items: center; gap: 6px; }
+        .meta > span:not(:first-child)::before { content: ""; width: 1px; height: 12px; background: rgba(255, 255, 255, .2); margin: 0 12px; }
+        .meta strong { color: var(--subtle); font-weight: 600; }
+
+        /* ── Hero ─────────────────────────────────────────────────────────────────────────────────── */
+
+        .hero { padding: 64px 0 46px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .badge-new {
+            display: inline-flex; align-items: stretch; gap: 10px; padding: 3px 14px 3px 3px; border-radius: 999px;
+            font-size: 13px; line-height: 20px; font-weight: 600; color: var(--subtle); text-decoration: none; max-width: 100%;
+            background: var(--panel); border: 1px solid var(--border); transition: border-color .2s, color .2s;
+        }
+        .badge-new:hover { color: #fff; border-color: var(--border-strong); }
+        .badge-new b {
+            display: flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: #0b0c0b;
+            font-size: 11px; letter-spacing: .06em; text-transform: uppercase; transition: background 1.2s var(--ease);
+        }
+        .badge-new .txt { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .badge-new .short { display: none; }
+        .hero h1 { font-size: clamp(42px, 6.4vw, 72px); line-height: 1.04; font-weight: 700; letter-spacing: -.035em; margin: 22px 0 18px; max-width: 900px; }
+        .hero h1 em { font-style: normal; color: var(--accent); transition: color 1.2s var(--ease); }
+        .hero p.lead { font-size: 18px; color: var(--subtle); max-width: 640px; }
+        .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+        /* ── The preview: real screenshots of the app, in 3D, switching looks and colors ──────────── */
+
+        .showcase { margin: 6px 0 90px; perspective: 1800px; perspective-origin: 50% 20%; }
+        .stage { position: relative; transform-style: preserve-3d; will-change: transform; }
+        .frame {
+            position: relative; border-radius: clamp(8px, 1.5vw, 18px); transform-style: preserve-3d;
+            aspect-ratio: 1440 / 900;
+        }
+        /* the band of color flowing around the window (WebGL, see the script) */
+        .screen {
+            position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+            background: #0a0b0a;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 60px 140px -40px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .12);
+            transform: translateZ(0);
+        }
+        .screen img {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0; transform: scale(1.015); transition: opacity 1s var(--ease), transform 1.6s var(--ease);
+        }
+        .screen img.on { opacity: 1; transform: none; }
+        /* light catching the glass as it tilts */
+        .screen .glare {
+            position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+            background: radial-gradient(60% 50% at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, .55), transparent 70%);
+        }
+        .stage:hover .glare { opacity: 1; }
+
+        /* what's showing, floating in front of the window */
+        .looks { display: flex; justify-content: center; margin-top: 30px; }
+        .looks .pill { gap: 4px; }
+        .looks button {
+            display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer;
+            padding: 8px 14px; border-radius: 999px; font: 600 13px/1 var(--font); color: var(--subtle); background: none;
+            transition: background .25s, color .25s;
+        }
+        .looks button:hover { color: #fff; }
+        .looks button i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px rgba(255, 255, 255, .12); }
+        .looks button.on { background: var(--raised); color: #fff; }
+        .looks button .bar { position: relative; width: 26px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; display: none; }
+        .looks button.on .bar { display: block; }
+        .looks button.on .bar::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: fill var(--hold, 5s) linear forwards; }
+        .looks.paused button.on .bar::after { animation-play-state: paused; }
+        @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .caption { text-align: center; color: var(--faint); font-size: 13px; margin-top: 14px; min-height: 20px; transition: opacity .3s; }
+
+        /* ── Sections ─────────────────────────────────────────────────────────────────────────────── */
+
+        section.block { margin: 0 0 84px; }
+        .block-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 26px; }
+        .block-head h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 700; letter-spacing: -.025em; }
+        .block-head h2 em { font-style: normal; color: var(--accent); transition: color 1.2s var(--ease); }
+        .block-head p { color: var(--subtle); font-size: 15px; }
+        .see-all { font-size: 13px; font-weight: 600; color: var(--subtle); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
+        .see-all:hover { color: #fff; background: var(--raised); }
+        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+        .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .card { padding: 24px; transition: transform .25s var(--ease), border-color .25s, background .25s; }
+        .card:hover { transform: translateY(-3px); border-color: var(--border-strong); background: var(--panel-strong); }
+        .card .ci { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--raised); color: var(--accent); font-size: 20px; margin-bottom: 16px; transition: color 1.2s var(--ease); }
+        .card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+        .card p { font-size: 13.5px; color: var(--subtle); line-height: 1.55; }
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 28px; padding: 14px 18px; }
+        .feat { display: flex; gap: 14px; padding: 14px 6px; align-items: flex-start; }
+        .feat .ci { font-size: 19px; color: var(--accent); margin-top: 2px; transition: color 1.2s var(--ease); }
+        .feat b { display: block; font-size: 14.5px; font-weight: 600; }
+        .feat span { font-size: 13px; color: var(--subtle); }
+        .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: step; }
+        .step { padding: 24px; counter-increment: step; }
+        .step::before { content: counter(step, decimal-leading-zero); display: block; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--accent); margin-bottom: 10px; transition: color 1.2s var(--ease); }
+        .step > b { display: block; font-size: 15px; margin-bottom: 4px; }
+        .step span b { color: #fff; font-weight: 600; }
+        .step span { font-size: 13.5px; color: var(--subtle); }
+        code { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-size: .92em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .1); }
+        .cta { padding: 34px 36px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+        .cta h2 { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+        .cta p { color: var(--subtle); font-size: 14px; }
+        .cta .grow { flex: 1; min-width: 240px; }
+
+        footer { margin-top: auto; padding: 26px 0 70px; color: var(--faint); font-size: 13px; }
+        footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+        footer a { text-decoration: none; color: var(--subtle); }
+        footer a:hover { color: #fff; }
+
+        /* ── The crab ─────────────────────────────────────────────────────────────────────────────── */
+
+        .crab { display: block; overflow: visible; animation: scuttle 3.6s ease-in-out infinite; }
+        .crab .claw, .crab .legs { transform-box: fill-box; }
+        .crab .claw.l { transform-origin: 90% 100%; animation: wave 1.8s ease-in-out infinite; }
+        .crab .claw.r { transform-origin: 10% 100%; animation: wave 1.8s ease-in-out -.9s infinite reverse; }
+        .crab .legs.l { transform-origin: 100% 0; animation: step .45s ease-in-out infinite alternate; }
+        .crab .legs.r { transform-origin: 0 0; animation: step .45s ease-in-out infinite alternate-reverse; }
+        .crab .eyes { transform-box: fill-box; transform-origin: 50% 60%; animation: blink 4.4s infinite; }
+        @keyframes scuttle { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px) translateY(-2px); } }
+        @keyframes wave { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+        @keyframes step { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+        @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.12); } }
+
+        .hero .crab { width: 168px; margin-bottom: 20px; }
+        .versus { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .vs { padding: 26px 28px; }
+        .vs h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 18px; }
+        .vs .row { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px 14px; margin-top: 12px; font-size: 13.5px; color: var(--subtle); }
+        .vs .row b { color: #fff; font-weight: 600; }
+        .vs .line { display: flex; align-items: center; gap: 12px; }
+        .vs .line i { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .16); width: calc((100% - 96px) * var(--part)); min-width: 10px; }
+        .vs .row.us .line i { background: var(--accent); transition: background 1.2s var(--ease); }
+        .vs .line span { white-space: nowrap; }
+        .fine { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--faint); }
+        @media (max-width: 760px) { .versus { grid-template-columns: 1fr; } .hero .crab { width: 128px; } }
+
+        /* Entrances */
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
+        .reveal.in { opacity: 1; transform: none; }
+
+        /* ── Smaller screens ──────────────────────────────────────────────────────────────────────── */
+
+        @media (max-width: 1020px) {
+            .cards, .features { grid-template-columns: repeat(2, 1fr); }
+            .titlebar .pill { display: none; }
+            .titlebar .wrap { grid-template-columns: 1fr auto; }
+        }
+        @media (max-width: 760px) {
+            .badge-new .long { display: none; }
+            .badge-new .short { display: inline; }
+            .meta > span:first-child { flex-basis: 100%; justify-content: center; }
+            .meta > span:nth-child(2)::before, .meta > span:nth-child(4)::before { display: none; }
+            .showcase { margin-bottom: 70px; }
+            .looks .pill { gap: 0; padding: 3px; }
+            .looks button { padding: 7px 9px; gap: 6px; font-size: 12.5px; }
+            .looks button i { width: 8px; height: 8px; }
+            .looks button.on .bar { display: none; }
+            .hero { padding-top: 34px; }
+            .hero p.lead { font-size: 16px; }
+            .looks .pill { flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+                .cards, .features, .steps { grid-template-columns: 1fr; }
+            .tb-right .ghost span { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SVG icons (outline style, like the app's Segoe icons) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+        <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></symbol>
+        <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3.5 5.5 10.5 4.5v7h-7zM13 4.1l7.5-1.1v8.5H13zM3.5 12.5h7v7l-7-1zM13 12.5h7.5V21L13 19.9z" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4.5l5.5 15"/></symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.3c0-1.2 1.3-1.9 2.3-1.3l9.5 6.3c1 .6 1 2.1 0 2.7l-9.5 6.6c-1 .7-2.3 0-2.3-1.2z" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5.5" height="16" rx="1.8" fill="currentColor" stroke="none"/><rect x="13.5" y="4" width="5.5" height="16" rx="1.8" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19.5 6.6c0-1.2-1.3-1.8-2.3-1.2l-8.4 5.4c-.9.6-.9 1.8 0 2.4l8.4 5.4c1 .6 2.3 0 2.3-1.2zM4.9 5.5v13" fill="currentColor" stroke-width="2.7"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="M4.5 6.6c0-1.2 1.3-1.8 2.3-1.2l8.4 5.4c.9.6.9 1.8 0 2.4l-8.4 5.4c-1 .6-2.3 0-2.3-1.2zM19.1 5.5v13" fill="currentColor" stroke-width="2.7"/></symbol>
+        <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+        <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></symbol>
+        <symbol id="i-lyrics" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+        <symbol id="i-queue" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h8M17 15v6l4-3z"/></symbol>
+        <symbol id="i-mini" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></symbol>
+        <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+        <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+        <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+        <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0"/></symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+        <symbol id="i-hdd" viewBox="0 0 24 24"><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M5 13 7.5 4h9L19 13M6 17h.01"/></symbol>
+        <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+        <symbol id="i-discord" viewBox="0 0 24 24"><path d="M8 17c-3 0-5-1.5-5-1.5S3 9 6 6c1.5-1 3-1.3 3-1.3l.6 1.3a14 14 0 0 1 4.8 0L15 4.7s1.5.3 3 1.3c3 3 3 9.5 3 9.5S19 17 16 17l-1-1.8"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+        <symbol id="i-note" viewBox="0 0 24 24"><path d="M9.5 17.5V6l10-1.8v11.3"/><ellipse cx="6.9" cy="17.6" rx="2.7" ry="2.3" fill="currentColor"/><ellipse cx="16.9" cy="15.6" rx="2.7" ry="2.3" fill="currentColor"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-cinema" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="2.5"/><path d="M8.5 21h7"/><path d="M10 9.4c0-.6.6-1 1.2-.6l3.4 2.1c.5.3.5.9 0 1.2l-3.4 2.1c-.6.4-1.2 0-1.2-.6z" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M15 3.8 20.2 9l-3.6 1.6-3.4 3.4.4 3.8-1.3 1.3-7.4-7.4 1.3-1.3 3.8.4 3.4-3.4zM8.6 15.4 4 20"/></symbol>
+        <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.6-.8-.6-1.4 0-1.1.9-2 2-2h2.2A4 4 0 0 0 21 10.2C21 6.2 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor"/></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></symbol>
+        <symbol id="i-taskbar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M3 20h18M9 9.5v3l3-1.5z"/></symbol>
+        <symbol id="i-shuffle2" viewBox="0 0 24 24"><path d="M3 7h3c4 0 6 10 10 10h5M18 14l3 3-3 3M3 17h3c1.5 0 2.7-1.3 3.7-3M18 4l3 3-3 3M14 9.5C15 8 16 7 18 7h3"/></symbol>
+    </svg>
+
+    <div class="backdrop" aria-hidden="true">
+        <div class="glow g1"></div>
+        <div class="glow g2"></div>
+        <div class="glow g3"></div>
+        <canvas id="bg"></canvas>
+        <div class="noise"></div>
+    </div>
+
+    <div id="custom-scrollbar" aria-hidden="true"><div id="custom-scrollbar-thumb"></div></div>
+
+    <header class="titlebar">
+        <div class="wrap">
+            <a class="brand" href="#top"><svg class="mark" viewBox="-92.622 -102 185.244 169" aria-hidden="true"><path d="M 42 -8.083 L 74.622 10.751 A 28 28 0 0 1 46.622 59.249 L 14 40.415 A 28 28 0 0 0 -14 40.415 L -46.622 59.249 A 28 28 0 0 1 -74.622 10.751 L -42 -8.083 A 28 28 0 0 0 -28 -32.332 L -28 -70 A 28 28 0 0 1 28 -70 L 28 -32.332 A 28 28 0 0 0 42 -8.083 Z"/></svg><span>Yield</span></a>
+            <nav class="pill" aria-label="Sections">
+                <a href="#why">Why Yield</a>
+                <a href="#features">Features</a>
+                <a href="#start">Get started</a>
+                <a href="/yesify-desktop">Yesify</a>
+                <a href="/">YesHub</a>
+            </nav>
+            <div class="tb-right">
+                <a class="ghost" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-discord"/></svg><span>Discord</span></a>
+                <a class="ghost" href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg><span>Source</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="wrap">
+
+            <section class="hero">
+        <svg class="crab" viewBox="0 0 160 112" aria-hidden="true">
+            <g fill="none" stroke="#b8400f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <g class="legs l"><path d="M46 78 30 84 24 98"/><path d="M52 86 40 94 37 106"/><path d="M60 91 53 99 53 109"/></g>
+                <g class="legs r"><path d="M114 78 130 84 136 98"/><path d="M108 86 120 94 123 106"/><path d="M100 91 107 99 107 109"/></g>
+            </g>
+            <g class="claw l"><path d="M44 62 27 48" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M30 50C14 50 6 37 10 23c1-4 5-6 8-3l7 9 2-13c1-4 6-5 9-2 10 12 8 32-6 36Z" fill="#f7702c"/></g>
+            <g class="claw r"><path d="m116 62 17-14" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M130 50c16 0 24-13 20-27-1-4-5-6-8-3l-7 9-2-13c-1-4-6-5-9-2-10 12-8 32 6 36Z" fill="#f7702c"/></g>
+            <path d="M80 44c27 0 45 12 45 27S107 97 80 97 35 86 35 71s18-27 45-27Z" fill="#f7702c"/>
+            <path d="M45 60c8-8 20-11 35-11s27 3 35 11c-9-5-21-7-35-7s-26 2-35 7Z" fill="#ffa066" opacity=".75"/>
+            <g class="eyes"><path d="M66 50V36M94 50V36" stroke="#e0531a" stroke-width="5.5" stroke-linecap="round"/><circle cx="66" cy="33" r="9.5" fill="#fff"/><circle cx="94" cy="33" r="9.5" fill="#fff"/><circle cx="67.5" cy="34" r="5" fill="#160b06"/><circle cx="95.5" cy="34" r="5" fill="#160b06"/><circle cx="69.4" cy="32" r="1.7" fill="#fff"/><circle cx="97.4" cy="32" r="1.7" fill="#fff"/></g>
+            <path d="M71 73c2.6 5 6 7.2 9 7.2s6.4-2.2 9-7.2" fill="none" stroke="#7a2406" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="56" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/><ellipse cx="104" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/>
+        </svg>
+                <a class="badge-new reveal" href="#why"><b>New</b><span class="txt"><span class="long">Rebuilt from scratch in Rust</span><span class="short">Rebuilt in Rust</span></span></a>
+                <h1 class="reveal" style="--i:1">All of Yesify, rebuilt in <em>Rust</em>.</h1>
+                <p class="lead reveal" style="--i:2">The same music player for Windows, without .NET. All of YouTube Music and your playlists from Spotify, Apple Music and more, in one 8 MB file. No account, no Premium, no ads, unlimited skips.</p>
+                <div class="actions reveal" style="--i:3">
+                    <a class="btn" href="https://github.com/YesD3v/Yield/releases/latest/download/Yield.exe"><svg class="icon"><use href="#i-down"/></svg> Download for Windows</a>
+                    <a class="btn plain" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-discord"/></svg> Discord</a>
+                </div>
+                <div class="meta reveal" style="--i:4">
+                    <span>Free &amp; open source</span>
+                    <span>Windows 10 / 11, 64-bit</span>
+                    <span>8 MB</span>
+                    <span id="dlChip" hidden><strong id="dlCount">-</strong>&nbsp;downloads</span>
+                </div>
+            </section>
+
+            <!-- The app itself: real screenshots, tilted in 3D, switching between its looks and colors -->
+            <section class="showcase reveal" style="--i:4" aria-label="What Yield looks like">
+                <div class="stage" id="stage">
+                    <div class="frame">
+                        <div class="screen" id="screen">
+                            <img src="/assets/yield-preview/1-small.webp" srcset="/assets/yield-preview/1-small.webp 1440w, /assets/yield-preview/1.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yield's Home in the Halftone look: My Mix, the visualizer around the cover playing, and dotted daily mixes" class="on" fetchpriority="high" decoding="async">
+                            <img src="/assets/yield-preview/2-small.webp" srcset="/assets/yield-preview/2-small.webp 1440w, /assets/yield-preview/2.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Yield's Home in the Liquid glass look, in the cover's yellow" loading="lazy" decoding="async">
+                            <img src="/assets/yield-preview/3-small.webp" srcset="/assets/yield-preview/3-small.webp 1440w, /assets/yield-preview/3.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Top artists, and moods and genres with their own dotted cards" loading="lazy" decoding="async">
+                            <img src="/assets/yield-preview/4-small.webp" srcset="/assets/yield-preview/4-small.webp 1440w, /assets/yield-preview/4.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Home with the queue open beside it" loading="lazy" decoding="async">
+                            <img src="/assets/yield-preview/5-small.webp" srcset="/assets/yield-preview/5-small.webp 1440w, /assets/yield-preview/5.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="A daily mix page in Liquid glass, in red" loading="lazy" decoding="async">
+                            <img src="/assets/yield-preview/6-small.webp" srcset="/assets/yield-preview/6-small.webp 1440w, /assets/yield-preview/6.webp 2880w" sizes="(max-width: 1228px) 100vw, 1180px" width="1440" height="900" alt="Explore with an album in the spotlight and what's hot, in a blue theme" loading="lazy" decoding="async">
+                            <div class="glare" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="looks"><div class="pill" id="looks" role="tablist" aria-label="Looks"></div></div>
+                <p class="caption" id="lookCaption" aria-live="polite"></p>
+            </section>
+
+            <!-- Why it exists -->
+            <section class="block" id="why" style="scroll-margin-top:84px">
+                <div class="block-head reveal"><h2>Same music, <em>one small file</em></h2><p>Measured on one PC with the window at 1920 × 1080.</p></div>
+                <div class="versus">
+                    <div class="panel vs reveal" style="--i:0">
+                        <h3>Memory Yield uses</h3>
+                        <div class="row us"><b>Playing</b><div class="line"><i style="--part:1"></i><span>about 50 MB</span></div></div>
+                        <div class="row us"><b>Resting</b><div class="line"><i style="--part:.7"></i><span>about 35 MB</span></div></div>
+                    </div>
+                    <div class="panel vs reveal" style="--i:1">
+                        <h3>Download</h3>
+                        <div class="row us"><b>Yield</b><div class="line"><i style="--part:.05"></i><span>8 MB</span></div></div>
+                        <div class="row"><b>Yesify</b><div class="line"><i style="--part:1"></i><span>163 MB</span></div></div>
+                    </div>
+                </div>
+                <p class="fine reveal">Memory as Task Manager shows it. Yours depends on your screen, your library and what's open.</p>
+            </section>
+
+            <section class="block">
+                <div class="block-head reveal"><h2>What you <em>get</em></h2></div>
+                <div class="cards">
+                    <div class="panel card reveal" style="--i:0">
+                        <div class="ci"><svg class="icon"><use href="#i-bolt"/></svg></div>
+                        <h3>Light on your PC</h3>
+                        <p>No web view and no .NET. Yield draws its own window with your graphics card and rests when nothing moves.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:1">
+                        <div class="ci"><svg class="icon"><use href="#i-sparkle"/></svg></div>
+                        <h3>Looks like Yesify</h3>
+                        <p>Halftone and Liquid glass, color themes, dotted covers, Cinema and the miniplayer: it all came along.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:2">
+                        <div class="ci"><svg class="icon"><use href="#i-lib"/></svg></div>
+                        <h3>Brings your library</h3>
+                        <p>The first start copies your liked songs, playlists and settings from Yesify. Yesify keeps its own.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:3">
+                        <div class="ci"><svg class="icon"><use href="#i-wave"/></svg></div>
+                        <h3>Best quality YouTube has</h3>
+                        <p>Pick High for Opus at about 150 kbps, with an equalizer, reverb, speed and pitch of your choice.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:4">
+                        <div class="ci"><svg class="icon"><use href="#i-queue"/></svg></div>
+                        <h3>A queue you can drag</h3>
+                        <p>Grab a song in Up Next and drop it where you want it. Smart shuffle mixes in songs like yours.</p>
+                    </div>
+                    <div class="panel card reveal" style="--i:5">
+                        <div class="ci"><svg class="icon"><use href="#i-hdd"/></svg></div>
+                        <h3>One 8 MB file</h3>
+                        <p>Download it and run it. No installer, and new versions come in by themselves if you like.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Everything else -->
+            <section class="block" id="features" style="scroll-margin-top:84px">
+                <div class="block-head reveal"><h2>Everything you'd <em>expect</em></h2><p>And a few things you wouldn't.</p></div>
+                <div class="panel features reveal">
+                    <div class="feat"><svg class="icon ci"><use href="#i-block"/></svg><div><b>No account, no ads</b><span>Unlimited skips, nothing to sign up for, no telemetry.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-link"/></svg><div><b>Your playlists from other apps</b><span>Paste a Spotify, Apple Music, SoundCloud or Deezer link and play it.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-heart"/></svg><div><b>Your library</b><span>Liked Songs, your own playlists and every album you love, kept on your PC.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-wave"/></svg><div><b>Word-by-word lyrics</b><span>Apple Music-style sweep, timed to the exact audio. Click a line to jump.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-home"/></svg><div><b>Home made for you</b><span>Daily mixes and picks built from what you actually play.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-shuffle2"/></svg><div><b>Shuffle that remembers</b><span>Songs you haven't heard lately come first.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-mini"/></svg><div><b>Miniplayer &amp; Cinema</b><span>A tiny always-on-top player, or the whole window for the song and its lyrics.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-discord"/></svg><div><b>Discord &amp; media keys</b><span>Rich Presence, the Windows media flyout and your keyboard's media keys.</span></div></div>
+                    <div class="feat"><svg class="icon ci"><use href="#i-hdd"/></svg><div><b>Plays from the tray</b><span>Close the window and the music keeps going, using very little memory.</span></div></div>
+                </div>
+            </section>
+
+            <!-- Quick start -->
+            <section class="block" id="start" style="scroll-margin-top:84px">
+                <div class="block-head reveal"><h2>Up and running in <em>a minute</em></h2></div>
+                <div class="steps">
+                    <div class="panel step reveal" style="--i:0"><b>Download</b><span>Grab <code>Yield.exe</code> and run it. One portable file: no installer, nothing to set up.</span></div>
+                    <div class="panel step reveal" style="--i:1"><b>Let it run</b><span>If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b> (the exe isn't code-signed).</span></div>
+                    <div class="panel step reveal" style="--i:2"><b>Play anything</b><span>Coming from Yesify, your library is already there. If not, search, open Explore, or paste a link in <b>Settings → Import</b>.</span></div>
+                </div>
+            </section>
+
+            <section class="block">
+                <div class="panel cta reveal">
+                    <div class="grow">
+                        <h2>Get Yield</h2>
+                        <p>Your library stays on your PC in <code>%APPDATA%\Yield</code>.</p>
+                    </div>
+                    <a class="btn" href="https://github.com/YesD3v/Yield/releases/latest/download/Yield.exe"><svg class="icon"><use href="#i-down"/></svg> Download</a>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <span>&copy; <span id="year">2026</span> yes.dev</span>
+            <nav>
+                <a href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer">Discord</a>
+                <a href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="/yesify-desktop">Yesify Desktop</a>
+                <a href="/">YesHub</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script src="/assets/site.js"></script>
+    <script>
+        loadDownloadCount(
+            "https://api.github.com/repos/YesD3v/Yield/releases?per_page=100",
+            function (name) { return name === "Yield.exe"; }
+        );
+
+        (function () {
+            var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            var root = document.documentElement;
+
+            // Sections ease in as they scroll into view.
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+                });
+            }, { threshold: .12 });
+            document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+            // ── The preview: real screenshots, switching between the looks and colors ──────────────────
+            // wave: the colors flowing around the window and the page, taken from what each screenshot shows.
+            var sets = {
+                exe: { screen: "screen", shots: [
+                    { name: "Halftone", caption: "Halftone, with the visualizer dancing around the cover", accent: "#f0b3ad", wave: ["#e0453a", "#8f1a14", "#f7b7ae", "#4d0f0c"] },
+                    { name: "Liquid glass", caption: "Liquid glass: the whole window takes on the cover's colors", accent: "#f5d75c", wave: ["#e8b90c", "#a87d00", "#ffe894", "#5c4300"] },
+                    { name: "Genres", caption: "Every mood and genre has its own dotted card, here in a theme color you picked", accent: "#dff5cb", wave: ["#dff5cb", "#86cc55", "#2f8a45", "#c4f27a"] },
+                    { name: "Queue", caption: "Up Next beside whatever you're doing: drag songs into the order you like", accent: "#f7a56a", wave: ["#f7702c", "#c9480f", "#ffc79f", "#6b2207"] },
+                    { name: "Mix page", caption: "Daily mixes built from what you actually play", accent: "#ff8f7d", wave: ["#e8412e", "#a01608", "#ff9d8c", "#5c0c05"] },
+                    { name: "Explore", caption: "An album picked for you, and what's hot in the music you like", accent: "#9ccbff", wave: ["#9ccbff", "#3f86e8", "#6f7dff", "#173a78"] }
+                ] }
+            };
+            var HOLD = 5200;
+            var looks = document.getElementById("looks");
+            var caption = document.getElementById("lookCaption");
+            var shots, imgs, current = -1, timer = null, visible = true;
+            looks.style.setProperty("--hold", HOLD + "ms");
+
+            function useSet(k) {
+                var set = sets[k] || sets.exe;
+                if (set.shots === shots) return;
+                shots = set.shots;
+                imgs = document.querySelectorAll("#" + set.screen + " img");
+                looks.innerHTML = "";
+                shots.forEach(function (s, i) {
+                    var b = document.createElement("button");
+                    b.type = "button"; b.setAttribute("role", "tab");
+                    b.style.setProperty("--dot", s.accent);
+                    b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
+                    b.addEventListener("click", function () { show(i); });
+                    looks.appendChild(b);
+                });
+                current = -1;
+                imgs.forEach(function (im, k) { if (k === 0) im.loading = "eager"; });
+                show(0);
+            }
+
+            function show(i) {
+                if (i === current) return;
+                current = i;
+                var s = shots[i];
+                imgs.forEach(function (im, k) { im.classList.toggle("on", k === i); });
+                [].forEach.call(looks.children, function (b, k) {
+                    b.classList.toggle("on", k === i);
+                    b.setAttribute("aria-selected", String(k === i));
+                    // restart the little progress bar
+                    var bar = b.querySelector(".bar"); bar.replaceWith(bar.cloneNode());
+                });
+                caption.textContent = s.caption;
+                root.style.setProperty("--accent", s.accent);
+                root.style.setProperty("--a", s.wave[0]);
+                root.style.setProperty("--b", s.wave[1]);
+                root.style.setProperty("--c", s.wave[3]);
+                waves.forEach(function (w) { w.colors(s.wave); });
+                // the next screenshot loads while this one shows
+                var next = imgs[(i + 1) % imgs.length];
+                if (next.loading === "lazy") next.loading = "eager";
+                schedule();
+            }
+            function schedule() {
+                clearTimeout(timer);
+                if (still || !visible) return;
+                timer = setTimeout(function () { show((current + 1) % shots.length); }, HOLD);
+            }
+
+            // ── The background: soft color in the preview's palette, moving as if a song were playing ─────
+            // A made-up song drives it: a kick on every beat, a snare on 2 and 4, hi-hats, and bars that get
+            // louder and quieter. Each layer of color listens to its own part (bass, low-mid, mid, high).
+            var waves = [];
+            function Backdrop(canvas) {
+                var gl = canvas.getContext("webgl", { premultipliedAlpha: false, antialias: false, alpha: false, depth: false });
+                if (!gl) return null;
+                var vs = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }";
+                var fs = [
+                    "precision mediump float;",
+                    "uniform vec2 uRes; uniform float uTime, uScroll; uniform vec4 uBand; uniform vec3 uC0, uC1, uC2, uC3;",
+                    "float layer(vec2 uv, float ar, float i, float t, float b, out float below){",
+                    "  float x = uv.x * ar;",
+                    "  float h = .16 + .09 * i",
+                    "    + .07 * sin(x * (1.1 + .35 * i) + t * (.22 + .07 * i) + i * 2.1)",
+                    "    + .035 * sin(x * (2.7 + .5 * i) - t * (.31 + .05 * i) + i)",
+                    "    + b * (.11 + .05 * sin(x * 1.7 + i * 1.3 + t * .2));",
+                    "  float d = uv.y - h;",
+                    "  below = smoothstep(.06, -.5, d);",
+                    "  return exp(-d * d / (.012 + .02 * b));",
+                    "}",
+                    "void main(){",
+                    "  vec2 uv = gl_FragCoord.xy / uRes;",
+                    "  float ar = uRes.x / uRes.y;",
+                    "  float t = uTime + uScroll * .0006;",
+                    "  vec3 col = vec3(.027, .031, .027);",
+                    "  float bl;",
+                    "  float l0 = layer(uv, ar, 0., t, uBand.x, bl); col += uC1 * (l0 * (.30 + .25 * uBand.x) + bl * (.16 + .1 * uBand.x));",
+                    "  float l1 = layer(uv, ar, 1., t + 7., uBand.y, bl); col += uC0 * (l1 * (.22 + .22 * uBand.y) + bl * (.09 + .06 * uBand.y));",
+                    "  float l2 = layer(uv, ar, 2., t + 13., uBand.z, bl); col += uC3 * (l2 * (.16 + .2 * uBand.z) + bl * .06);",
+                    "  float l3 = layer(uv, ar, 3., t + 21., uBand.w, bl); col += uC2 * l3 * (.06 + .18 * uBand.w);",
+                    // a glow from below the page that swells on the kick
+                    "  vec2 g = (uv - vec2(.5 + .15 * sin(t * .13), -.25)) * vec2(ar * .55, 1.);",
+                    "  col += mix(uC1, uC0, .5) * exp(-length(g) * 2.4) * (.25 + .3 * uBand.x);",
+                    // and one high up, slower, in the darkest color
+                    "  vec2 g2 = (uv - vec2(.15 + .1 * sin(t * .09), 1.05)) * vec2(ar * .6, 1.);",
+                    "  col += uC3 * exp(-length(g2) * 2.6) * (.25 + .2 * uBand.y);",
+                    // fade toward the middle and top so the text stays easy to read
+                    "  col = mix(vec3(.027, .031, .027), col, .55 + .45 * smoothstep(.85, .1, uv.y));",
+                    "  col = 1. - exp(-col * 1.15);",
+                    "  gl_FragColor = vec4(col, 1.);",
+                    "}"
+                ].join("\n");
+                function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+                var pr = gl.createProgram();
+                try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); } catch (e) { console.warn(e); return null; }
+                gl.linkProgram(pr); gl.useProgram(pr);
+                var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+                var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+                var U = {}; ["uRes", "uTime", "uScroll", "uBand", "uC0", "uC1", "uC2", "uC3"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+
+                var cur = null, target = null, w = 0, h = 0;
+                function rgb(hex) { var v = parseInt(hex.slice(1), 16); return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; }
+                function size() {
+                    // It's all soft color, so a quarter of the pixels look the same and cost far less.
+                    var s = .5;
+                    // the backdrop's own size: the largest viewport on phones, so the toolbar hiding changes nothing
+                    w = Math.max(1, Math.round((canvas.clientWidth || window.innerWidth) * s)); h = Math.max(1, Math.round((canvas.clientHeight || window.innerHeight) * s));
+                    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+                    gl.viewport(0, 0, w, h);
+                }
+                size();
+                document.querySelector(".backdrop").classList.add("gl");
+                return {
+                    resize: size,
+                    colors: function (list) { target = list.map(rgb); if (!cur) cur = target.map(function (c) { return c.slice(); }); },
+                    draw: function (t, k, band) {
+                        if (!cur) return;
+                        for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) cur[i][j] += (target[i][j] - cur[i][j]) * k;
+                        gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uTime, t); gl.uniform1f(U.uScroll, window.scrollY);
+                        gl.uniform4f(U.uBand, band[0], band[1], band[2], band[3]);
+                        gl.uniform3fv(U.uC0, cur[0]); gl.uniform3fv(U.uC1, cur[1]); gl.uniform3fv(U.uC2, cur[2]); gl.uniform3fv(U.uC3, cur[3]);
+                        gl.drawArrays(gl.TRIANGLES, 0, 3);
+                    }
+                };
+            }
+
+            // The made-up song: 118 bpm, louder and quieter bars, a break every 16 bars.
+            var BPM = 118, band = [0, 0, 0, 0];
+            function rnd(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+            function music(t, dt) {
+                var beat = t * BPM / 60, ph = beat - Math.floor(beat), b = Math.floor(beat), bar = Math.floor(beat / 4);
+                var inBar = b % 4, section = bar % 16;
+                var energy = section >= 14 ? .35 : .65 + .35 * rnd(bar);          // a quieter break, then back in
+                var kick = (section >= 14 && inBar % 2) ? 0 : Math.exp(-ph * 6.5);
+                var snare = (inBar === 1 || inBar === 3) ? Math.exp(-ph * 8) : 0;
+                var hp = beat * 2 - Math.floor(beat * 2);
+                var hat = Math.exp(-hp * 12) * (.5 + .5 * rnd(Math.floor(beat * 2)));
+                var want = [
+                    kick * energy,
+                    (kick * .45 + snare * .7) * energy,
+                    (snare * .6 + .25 + .25 * Math.sin(t * 1.3)) * energy,
+                    hat * energy
+                ];
+                for (var i = 0; i < 4; i++) {
+                    // fast up, slower down, like a level meter
+                    var rate = want[i] > band[i] ? 28 : 5;
+                    band[i] += (want[i] - band[i]) * (1 - Math.exp(-dt * rate));
+                }
+                return band;
+            }
+
+            var bg = Backdrop(document.getElementById("bg"));
+            if (bg) waves.push(bg);
+            window.addEventListener("resize", function () { if (bg) bg.resize(); if (still) frame(performance.now()); });
+
+            // ── 3D tilt: the window leans back until it scrolls up into view, and follows the pointer ────
+            var stage = document.getElementById("stage");
+            var showcase = stage.parentNode;
+            var aim = { x: 0, y: 0 }, at = { x: 0, y: 0, lean: 1 }, hover = false;
+            showcase.addEventListener("pointermove", function (e) {
+                if (e.pointerType !== "mouse") return;
+                var r = stage.getBoundingClientRect();
+                aim.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+                aim.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+                stage.style.setProperty("--gx", ((aim.x + 1) * 50) + "%");
+                stage.style.setProperty("--gy", ((aim.y + 1) * 50) + "%");
+                hover = true;
+            }, { passive: true });
+            showcase.addEventListener("pointerleave", function () { aim.x = aim.y = 0; hover = false; });
+
+            function lean() {
+                var r = stage.getBoundingClientRect(), vh = window.innerHeight;
+                return Math.max(0, Math.min(1, (r.top - vh * .1) / (vh * .62)));
+            }
+            function place(k) {
+                var l = lean();
+                at.x += (aim.x - at.x) * k; at.y += (aim.y - at.y) * k; at.lean += (l - at.lean) * Math.min(1, k * 1.6);
+                stage.style.transform =
+                    "rotateX(" + (at.lean * 24 - at.y * 7).toFixed(3) + "deg) rotateY(" + (at.x * 9).toFixed(3) + "deg) " +
+                    "translateZ(" + (-at.lean * 40).toFixed(2) + "px) scale(" + (1 - at.lean * .06).toFixed(4) + ")";
+            }
+
+            // One loop for the tilt and the background; it rests while the tab is hidden (the browser stops it).
+            var t0 = performance.now(), last = t0;
+            function frame(now) {
+                var dt = Math.min(.1, (now - last) / 1000); last = now;
+                var k = 1 - Math.exp(-dt * 6);
+                var t = (now - t0) / 1000;
+                if (bg) bg.draw(t, 1 - Math.exp(-dt * 1.6), still ? [.3, .3, .3, .2] : music(t, dt));
+                place(k);
+            }
+            function loop(now) { frame(now); requestAnimationFrame(loop); }
+
+            if ("IntersectionObserver" in window) new IntersectionObserver(function (en) {
+                visible = en[0].isIntersecting;
+                looks.classList.toggle("paused", !visible);
+                schedule();
+            }).observe(showcase);
+
+            useSet("exe");
+            if (still) {
+                // no motion: still frames, redrawn when a screenshot is picked
+                place(1);
+                frame(performance.now());
+                looks.addEventListener("click", function () { setTimeout(function () { frame(performance.now()); }, 0); });
+            } else requestAnimationFrame(loop);
+        })();
+    </script>
+
+</body>
+</html>

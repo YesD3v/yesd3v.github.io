@@ -307,6 +307,50 @@
         footer a { text-decoration: none; color: var(--subtle); }
         footer a:hover { color: #fff; }
 
+        /* ── The crab ─────────────────────────────────────────────────────────────────────────────── */
+
+        .crab { display: block; overflow: visible; animation: scuttle 3.6s ease-in-out infinite; }
+        .crab .claw, .crab .legs { transform-box: fill-box; }
+        .crab .claw.l { transform-origin: 90% 100%; animation: wave 1.8s ease-in-out infinite; }
+        .crab .claw.r { transform-origin: 10% 100%; animation: wave 1.8s ease-in-out -.9s infinite reverse; }
+        .crab .legs.l { transform-origin: 100% 0; animation: step .45s ease-in-out infinite alternate; }
+        .crab .legs.r { transform-origin: 0 0; animation: step .45s ease-in-out infinite alternate-reverse; }
+        .crab .eyes { transform-box: fill-box; transform-origin: 50% 60%; animation: blink 4.4s infinite; }
+        @keyframes scuttle { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px) translateY(-2px); } }
+        @keyframes wave { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+        @keyframes step { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+        @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.12); } }
+
+        /* ── The banner for Yield, above everything ───────────────────────────────────────────────── */
+
+        .yield-banner {
+            position: relative; z-index: 60; display: block; overflow: hidden; color: #fff; text-decoration: none;
+            background: radial-gradient(60% 160% at 12% 100%, #c9480f 0%, transparent 70%), radial-gradient(50% 150% at 92% 0%, #7d2204 0%, transparent 70%), linear-gradient(100deg, #5c1a05, #2a0d04);
+            border-bottom: 1px solid rgba(255, 255, 255, .12);
+        }
+        .yield-banner::before { content: ""; position: absolute; inset: 0; opacity: .5; background: radial-gradient(circle, rgba(255, 255, 255, .22) 1px, transparent 1.4px) 0 0 / 14px 14px; mask-image: linear-gradient(90deg, transparent 35%, #000); -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000); }
+        .yield-banner .wrap { position: relative; display: flex; align-items: center; gap: 30px; padding: 26px 0; }
+        .yield-banner .crab { width: 150px; flex: none; }
+        .yield-banner .words { flex: 1; min-width: 0; }
+        .yield-banner .name { display: flex; align-items: center; gap: 14px; font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+        .yield-banner .name .ymark { width: 46px; flex: none; fill: #fff; }
+        .yield-banner .line { display: block; margin-top: 10px; font-size: 16.5px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+        .yield-banner .go {
+            flex: none; display: inline-flex; align-items: center; gap: 9px; padding: 14px 22px; border-radius: 12px; background: #fff; color: #2a0d04;
+            font-size: 15px; line-height: 1; font-weight: 700; transition: transform .2s var(--ease);
+        }
+        .yield-banner .go .icon { font-size: 17px; stroke-width: 2.2; transform: scaleX(-1); }
+        .yield-banner:hover .go { transform: translateX(4px); }
+        .yield-banner:focus-visible { outline-offset: -4px; border-radius: 0; }
+        @media (max-width: 760px) {
+            .yield-banner .wrap { gap: 16px; padding: 18px 0; flex-wrap: wrap; }
+            .yield-banner .crab { width: 92px; }
+            .yield-banner .name { font-size: 30px; gap: 10px; }
+            .yield-banner .name .ymark { width: 34px; }
+            .yield-banner .line { display: block; font-size: 14.5px; margin-top: 6px; }
+            .yield-banner .go { width: 100%; justify-content: center; padding: 13px; }
+        }
+
         /* Entrances */
         .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
         .reveal.in { opacity: 1; transform: none; }
@@ -399,6 +443,30 @@
     </div>
 
     <div id="custom-scrollbar" aria-hidden="true"><div id="custom-scrollbar-thumb"></div></div>
+
+    <!-- Yield: Yesify for Windows, rebuilt in Rust -->
+    <a class="yield-banner" href="/yield/">
+        <span class="wrap">
+        <svg class="crab" viewBox="0 0 160 112" aria-hidden="true">
+            <g fill="none" stroke="#b8400f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                <g class="legs l"><path d="M46 78 30 84 24 98"/><path d="M52 86 40 94 37 106"/><path d="M60 91 53 99 53 109"/></g>
+                <g class="legs r"><path d="M114 78 130 84 136 98"/><path d="M108 86 120 94 123 106"/><path d="M100 91 107 99 107 109"/></g>
+            </g>
+            <g class="claw l"><path d="M44 62 27 48" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M30 50C14 50 6 37 10 23c1-4 5-6 8-3l7 9 2-13c1-4 6-5 9-2 10 12 8 32-6 36Z" fill="#f7702c"/></g>
+            <g class="claw r"><path d="m116 62 17-14" fill="none" stroke="#e0531a" stroke-width="8" stroke-linecap="round"/><path d="M130 50c16 0 24-13 20-27-1-4-5-6-8-3l-7 9-2-13c-1-4-6-5-9-2-10 12-8 32 6 36Z" fill="#f7702c"/></g>
+            <path d="M80 44c27 0 45 12 45 27S107 97 80 97 35 86 35 71s18-27 45-27Z" fill="#f7702c"/>
+            <path d="M45 60c8-8 20-11 35-11s27 3 35 11c-9-5-21-7-35-7s-26 2-35 7Z" fill="#ffa066" opacity=".75"/>
+            <g class="eyes"><path d="M66 50V36M94 50V36" stroke="#e0531a" stroke-width="5.5" stroke-linecap="round"/><circle cx="66" cy="33" r="9.5" fill="#fff"/><circle cx="94" cy="33" r="9.5" fill="#fff"/><circle cx="67.5" cy="34" r="5" fill="#160b06"/><circle cx="95.5" cy="34" r="5" fill="#160b06"/><circle cx="69.4" cy="32" r="1.7" fill="#fff"/><circle cx="97.4" cy="32" r="1.7" fill="#fff"/></g>
+            <path d="M71 73c2.6 5 6 7.2 9 7.2s6.4-2.2 9-7.2" fill="none" stroke="#7a2406" stroke-width="3.6" stroke-linecap="round"/>
+            <ellipse cx="56" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/><ellipse cx="104" cy="74" rx="5.5" ry="3.3" fill="#ffb48a" opacity=".7"/>
+        </svg>
+            <span class="words">
+                <span class="name"><svg class="ymark" viewBox="-92.622 -102 185.244 169" aria-hidden="true"><path d="M 42 -8.083 L 74.622 10.751 A 28 28 0 0 1 46.622 59.249 L 14 40.415 A 28 28 0 0 0 -14 40.415 L -46.622 59.249 A 28 28 0 0 1 -74.622 10.751 L -42 -8.083 A 28 28 0 0 0 -28 -32.332 L -28 -70 A 28 28 0 0 1 28 -70 L 28 -32.332 A 28 28 0 0 0 42 -8.083 Z"/></svg>Yield</span>
+                <span class="line">Yesify for Windows, rebuilt in Rust. Same look, one 8 MB file.</span>
+            </span>
+            <span class="go">Meet Yield <svg class="icon"><use href="#i-back"/></svg></span>
+        </span>
+    </a>
 
     <header class="titlebar">
         <div class="wrap">

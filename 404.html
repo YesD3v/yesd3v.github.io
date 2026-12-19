@@ -175,6 +175,8 @@
             // This page is also the site's 404.html, so every address under /Oxy lands here: /Oxy/plan goes to the
             // server's /plan, /Oxy/oxy#setup to /oxy#setup, and an unknown page to the server's own 404 page.
             // Anything outside /Oxy isn't Oxy's: it gets a plain "page not found".
+            // /Yield, however it is written, is /yield/.
+            if (/^\/yield\/?$/i.test(location.pathname)) { location.replace("/yield/" + location.search + location.hash); return; }
             var m = /^\/oxy(\/.*)?$/i.exec(location.pathname);
             if (!m) {
                 document.body.classList.add("lost");
