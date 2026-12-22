@@ -67,7 +67,7 @@
 (function () {
     if (!("IntersectionObserver" in window) || !Element.prototype.animate ||
         matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // The Yesify Desktop page has its own .reveal (an `in` class): leave its blocks alone and only add to them.
+    // Some pages have their own .reveal (an `in` class): leave their blocks alone and only add to them.
     var own = !document.querySelector('link[href="/assets/site.css"]');
     var WHAT = (own ? "" : ".reveal, ") + ".section-head, .community-card, .script-card:not(.skeleton), .scripts-status, " +
         ".section-title, .feature, .steps > li, .help, .footer .wrap, footer > .wrap, [data-scroll-reveal]";
