@@ -20,15 +20,15 @@
 
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="Yield - All Your Music in One Small App">
-    <meta name="twitter:description" content="A music player for Windows and Linux by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="twitter:description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
     <meta property="og:type"        content="website">
     <meta property="og:url"         content="https://yesd3v.github.io/yield/">
     <meta property="og:site_name"   content="Yield">
     <meta property="og:title"       content="Yield - All Your Music in One Small App">
-    <meta property="og:description" content="A music player for Windows and Linux by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta property="og:description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
-    <meta name="description" content="A music player for Windows and Linux by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,7 +184,7 @@
         .looks button.on .bar { display: block; }
         .looks button.on .bar::after { content: ""; position: absolute; inset: 0; background: #fff; transform-origin: left; animation: fill var(--hold, 5s) linear forwards; }
         .looks.paused button.on .bar::after { animation-play-state: paused; }
-        @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes fill { from { transform: scaleX(var(--from, 0)); } to { transform: scaleX(var(--to, 1)); } }
         .caption { text-align: center; color: var(--faint); font-size: 13px; margin-top: 14px; min-height: 20px; transition: opacity .3s; }
 
         /* ── Sections ─────────────────────────────────────────────────────────────────────────────── */
@@ -261,6 +261,7 @@
         .dl-menu .pair { display: grid; grid-template-columns: 1fr 1fr; }
         .swap { display: inline-block; transition: opacity .2s, filter .2s, transform .3s var(--ease); }
         .swap.out { opacity: 0; filter: blur(5px); transform: translateY(5px); }
+        p.swap { display: block; } .pill.swap { display: flex; }
 
         /* ── The preview: just the app, and the miniplayer in front ─────────────────────────────────── */
 
@@ -283,6 +284,22 @@
         .stage:hover .glare { opacity: 1; }
         .minis-front { position: absolute; right: -3%; bottom: 13.5%; width: 30%; transform: translateZ(90px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .25s; }
         /* taken out of the picture: over the whole page, wherever it was left */
+        /* Android: phones in the same place. One in front, the others around it (see the script). */
+        .screen { transition: opacity .4s, transform .7s var(--ease), visibility 0s; }
+        .stage[data-os="android"] { aspect-ratio: auto; height: clamp(460px, min(62.5vw, 82vh), 737px); }
+        .stage[data-os="android"] > .screen, .stage[data-os="android"] > .minis-front { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, transform .6s var(--ease), visibility 0s .6s; }
+        .stage[data-os="android"] > .screen { transform: translateZ(-240px) scale(.94); }
+        .phones { position: absolute; inset: 0; transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        .phones.held { cursor: grabbing; }
+        .phone {
+            position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 720 / 1473; border-radius: 8.4% / 4.1%; overflow: hidden; background: #111113; visibility: hidden; will-change: transform, opacity;
+            box-shadow: 0 0 0 clamp(4px, .5vw, 6px) #0a0a0c, 0 0 0 calc(clamp(4px, .5vw, 6px) + 1px) rgba(255, 255, 255, .2), 0 60px 110px -40px rgba(0, 0, 0, .9);
+        }
+        .phone img { width: 100%; height: 100%; opacity: 0; transition: opacity .55s; pointer-events: none; }
+        .phone img.in { opacity: 1; }
+        .phone i { position: absolute; inset: 0; background: #060607; opacity: 0; }
+        /* What's only true of the app for computers, or of the one for phones */
+        :root:not([data-on="phone"]) [data-for="phone"], :root[data-on="phone"] [data-for="pc"] { display: none !important; }
         .minis-front.loose { position: fixed; right: auto; bottom: auto; z-index: 60; transform: none; transition: transform .45s var(--ease), opacity .25s; }
         .minis-front.loose.back-in { transition: transform .45s var(--ease), opacity .25s, left .5s var(--ease), top .5s var(--ease); }
         .minis-front.leaving { opacity: 0; pointer-events: none; }
@@ -355,6 +372,7 @@
         .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
         .facts div { padding: 24px 28px; }
         .facts div + div { border-left: 1px solid var(--border); }
+        .facts[data-for="phone"] { margin-top: 44px; }
         .facts b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
         .facts span { font-size: 13.5px; color: var(--subtle); }
 
@@ -397,6 +415,11 @@
         .ring .t { stroke: rgba(255, 255, 255, .1); } .ring .f { stroke: var(--accent); stroke-dasharray: 314; animation: fillring 5s var(--ease) infinite; }
         @keyframes fillring { 0% { stroke-dashoffset: 314; } 70%, 100% { stroke-dashoffset: 0; } }
         .ring svg.icon { position: absolute; inset: 0; margin: auto; width: 38px; height: 38px; }
+        .ctl { display: flex; align-items: center; gap: 16px; padding-right: 6px; } .ctl .icon { font-size: 21px; } .ctl .icon:nth-child(2) { font-size: 26px; }
+        .naps { position: absolute; left: 24px; right: 24px; top: 20px; display: grid; gap: 5px; }
+        .naps div { display: flex; align-items: center; gap: 11px; height: 44px; padding: 0 13px; border-radius: 12px; background: rgba(255, 255, 255, .045); font-size: 13px; font-weight: 600; color: var(--subtle); transition: background .4s, color .4s; }
+        .naps .icon { font-size: 16px; } .naps .tick { margin-left: auto; color: var(--accent); stroke-width: 2.6; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset .35s var(--ease); }
+        .naps .on { background: rgba(255, 255, 255, .13); color: #fff; } .naps .on .tick { stroke-dashoffset: 0; }
         .you { padding: 26px 24px; } .you strong { display: block; font-size: 62px; font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
         .you span { font-size: 13px; color: var(--subtle); }
         .you .heads { display: flex; margin-top: 18px; } .you .heads img { width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #17171b; margin-right: -10px; object-fit: cover; }
@@ -454,6 +477,11 @@
         <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.800"/><path d="M10.700 5.200h2.600"/></symbol>
         <symbol id="i-phone2" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2"/><path d="M12 5.300h.01M10 18.900h4" /></symbol>
         <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.500a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 4 18.500v-11A1.500 1.500 0 0 1 5.500 6H10"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+        <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="M6 6v12l9-6z" fill="currentColor"/><path d="M18.500 6v12"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18 6v12l-9-6z" fill="currentColor"/><path d="M5.500 6v12"/></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" stroke-width="3.400"/></symbol>
         <symbol id="i-grip" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
     </svg>
 
@@ -473,13 +501,13 @@
             <nav class="pill" aria-label="Sections">
                 <a href="#import">Import</a>
                 <a href="#lyrics">Lyrics</a>
-                <a href="#light">Memory</a>
+                <a href="#light" data-for="pc">Memory</a>
                 <a href="#more">Features</a>
                 <a href="#start">Get started</a>
             </nav>
             <div class="tb-right">
                 <a class="ghost" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-discord"/></svg><span>Discord</span></a>
-                <a class="ghost" href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg><span>Source</span></a>
+                <a class="ghost" data-link="" href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg><span>Source</span></a>
             </div>
         </div>
     </header>
@@ -497,14 +525,14 @@
                             <button type="button" role="menuitemradio" data-kind="windows" aria-checked="true"><svg class="icon"><use href="#i-windows"/></svg><span>Windows<small>10 and 11, 64-bit</small></span><kbd>.exe</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="appimage" aria-checked="false"><svg class="icon"><use href="#i-linux"/></svg><span>Linux<small>Any distribution, 64-bit</small></span><kbd>.AppImage</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="deb" aria-checked="false"><svg class="icon"><use href="#i-debian"/></svg><span>Debian and Ubuntu<small>Installs with your other apps</small></span><kbd>.deb</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
+                            <button type="button" role="menuitemradio" data-kind="apk" aria-checked="false"><svg class="icon"><use href="#i-android"/></svg><span>Android<small>Phones and tablets, 8.0 and newer</small></span><kbd>.apk</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <hr>
                             <h4>Coming soon</h4>
                             <button type="button" role="menuitem" class="later" disabled><svg class="icon"><use href="#i-laptop"/></svg><span>macOS<small>Apple silicon</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-desktop"/></svg><span>macOS<small>Intel</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone"/></svg><span>iOS<small>iPhone and iPad</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
-                            <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone2"/></svg><span>Android<small>Phones and tablets</small></span><svg class="icon"><use href="#i-android"/></svg></button>
                             <hr>
-                            <a class="all" role="menuitem" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
+                            <a class="all" role="menuitem" data-link="/releases" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
                         </div>
                     </div>
                     <a class="btn plain" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-discord"/></svg> Discord</a>
@@ -530,10 +558,11 @@
                         <canvas id="flow" aria-hidden="true"></canvas>
                         <div class="glare" aria-hidden="true"></div>
                     </div>
+                    <div class="phones" id="phones" role="group" aria-label="Yield on a phone" hidden></div>
                     <div class="minis-front" aria-hidden="true"><img id="miniFront" src="/assets/yield-preview/f1.webp?v=4" width="818" height="336" alt="" decoding="async" draggable="false"></div>
                 </div>
-                <div class="looks"><div class="pill" id="looks" role="tablist" aria-label="Pictures"></div></div>
-                <p class="caption" id="lookCaption" aria-live="polite"></p>
+                <div class="looks"><div class="pill swap" id="looks" role="tablist" aria-label="Pictures"></div></div>
+                <p class="caption swap" id="lookCaption"></p>
             </section>
 
             <!-- Import -->
@@ -568,7 +597,8 @@
                 <div class="scene duo reveal">
                     <div class="say">
                         <h2>Lyrics that keep time</h2>
-                        <p>Word by word, matched to the recording that's playing. Click a line to jump there, read a translation under it, or open Cinema and let the words fill the window.</p>
+                        <p data-for="pc">Word by word, matched to the recording that's playing. Click a line to jump there, read a translation under it, or open Cinema and let the words fill the window.</p>
+                        <p data-for="phone">Word by word, matched to the recording that's playing. Tap a line to jump there, or read a translation under it.</p>
                     </div>
                     <div class="cinema" id="cinema" aria-hidden="true">
                         <div class="art"><img src="/assets/yield-preview/c3b.webp?v=4" alt="" loading="lazy"><b>Slow Tide</b><span>A song made up for this page</span><div class="bar3"><i></i></div></div>
@@ -582,25 +612,32 @@
                 <div class="scene reveal">
                     <div class="mid">
                         <h2>Light enough to forget about</h2>
-                        <p>Yield draws its own window with your graphics card instead of carrying a browser around. Close the window and it puts almost everything away.</p>
+                        <p data-for="pc">Yield draws its own window with your graphics card instead of carrying a browser around. Close the window and it puts almost everything away.</p>
+                        <p data-for="phone">Yield is written in Kotlin and draws itself instead of carrying a browser around. It opens in about 0.2 seconds, and a song starts within 0.6 seconds of your tap.</p>
                     </div>
-                    <div class="meters" id="meters">
+                    <div class="meters" id="meters" data-for="pc">
                         <div class="meter" data-mb="14"><div><b>Playing</b><small>with the window open</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>14</span><small>MB</small></div></div>
                         <div class="meter" data-mb="5"><div><b>Paused</b><small>with the window open</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>5</span><small>MB</small></div></div>
                         <div class="meter" data-mb="4"><div><b>Playing</b><small>with the window closed</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>4</span><small>MB</small></div></div>
                         <div class="meter" data-mb="4"><div><b>Paused</b><small>with the window closed</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>4</span><small>MB</small></div></div>
                     </div>
-                    <div class="facts">
+                    <div class="facts" data-for="phone">
+                        <div><b>One small file</b><span>3 MB, that's the whole app</span></div>
+                        <div><b>No web view</b><span>Written in Kotlin, drawn natively</span></div>
+                        <div><b>No tracking</b><span>What you play stays on your phone</span></div>
+                    </div>
+                    <div class="facts" data-for="pc">
                         <div><b>One file</b><span>9 MB, and nothing to install</span></div>
                         <div><b>No web view</b><span>Written in Rust, drawn natively</span></div>
                         <div><b>No tracking</b><span>What you play stays on your PC</span></div>
                     </div>
                 </div>
-                <p class="fine reveal">Memory as Windows' Task Manager counts it, measured on one PC with a 1440 × 900 window. Yours depends on your screen and what's open.</p>
+                <p class="fine reveal" data-for="phone">Measured on a Pixel 6 over Wi-Fi, with version 2026.12.24. Yours depends on your phone and your connection.</p>
+                <p class="fine reveal" data-for="pc">Memory as Windows' Task Manager counts it, measured on one PC with a 1440 × 900 window. Yours depends on your screen and what's open.</p>
             </section>
 
             <!-- Miniplayer -->
-            <section class="block" id="mini" style="scroll-margin-top:84px">
+            <section class="block" id="mini" data-for="pc" style="scroll-margin-top:84px">
                 <div class="scene duo flip reveal">
                     <div class="minis" id="minis" aria-hidden="true">
                         <img src="/assets/yield-preview/mini1.webp?v=4" style="left:9%;top:12%;width:44%" data-z="30" alt="" loading="lazy">
@@ -619,13 +656,15 @@
                 <div class="block-head reveal"><h2>And the rest of it</h2></div>
                 <div class="bento">
                     <div class="tile two reveal" id="queue"><div class="show"></div><h3>A queue you can drag</h3><p>Put songs in the order you like. When it runs out, songs like yours line up by themselves.</p></div>
-                    <div class="tile two reveal" style="--i:1"><div class="show"><div class="presence"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><small>Listening to Yield</small><b>Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div></div></div><h3>Shows up on Discord</h3><p>The song, its cover and the artist on your profile, if you want.</p></div>
+                    <div class="tile two reveal" style="--i:1" data-for="phone"><div class="show"><div class="presence" style="align-items:center"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><b style="margin-top:0">Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div><div class="ctl"><svg class="icon"><use href="#i-prev"/></svg><svg class="icon"><use href="#i-pause"/></svg><svg class="icon"><use href="#i-next"/></svg></div></div></div><h3>On your lock screen</h3><p>The song, its cover and the buttons, without unlocking. The ones on your headphones work too.</p></div>
+                    <div class="tile two reveal" style="--i:1" data-for="pc"><div class="show"><div class="presence"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><small>Listening to Yield</small><b>Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div></div></div><h3>Shows up on Discord</h3><p>The song, its cover and the artist on your profile, if you want.</p></div>
                     <div class="tile two reveal"><div class="show"><div class="covers5"><img src="/assets/yield-preview/c1.webp?v=4" alt=""><img src="/assets/yield-preview/c2.webp?v=4" alt=""><img src="/assets/yield-preview/c3.webp?v=4" alt=""><img src="/assets/yield-preview/c4.webp?v=4" alt=""><img src="/assets/yield-preview/c5.webp?v=4" alt=""><img src="/assets/yield-preview/c1.webp?v=4" alt=""><img src="/assets/yield-preview/c2.webp?v=4" alt=""><img src="/assets/yield-preview/c3.webp?v=4" alt=""><img src="/assets/yield-preview/c4.webp?v=4" alt=""><img src="/assets/yield-preview/c5.webp?v=4" alt=""></div></div><h3>Covers for your playlists</h3><p>Pick one of Yield's, in any color and with the name on it, or use your own picture.</p></div>
                     <div class="tile reveal" style="--i:1"><div class="show"><canvas id="eq" style="width:100%;height:100%"></canvas></div><h3>Your sound</h3><p>Equalizer, reverb, speed and pitch, even for a single song.</p></div>
-                    <div class="tile reveal" style="--i:2"><div class="show"><div class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></div></div><h3>Shortcuts anywhere</h3><p>Also while a game is in front. Media keys work too.</p></div>
-                    <div class="tile reveal"><div class="show"><div class="you"><strong data-count="184">184</strong><span>hours listened</span><div class="heads"><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""><img src="/assets/yield-preview/a-weeknd.webp?v=4" alt=""><img src="/assets/yield-preview/a-dua.webp?v=4" alt=""><img src="/assets/yield-preview/a-sza.webp?v=4" alt=""><img src="/assets/yield-preview/a-tame.webp?v=4" alt=""></div></div></div><h3>What you play</h3><p>Top artists, songs and styles, counted on your PC.</p></div>
+                    <div class="tile reveal" style="--i:2" data-for="phone"><div class="show"><div class="naps" id="naps"><div><svg class="icon"><use href="#i-clock"/></svg>15 minutes<svg class="icon tick"><use href="#i-check"/></svg></div><div class="on"><svg class="icon"><use href="#i-clock"/></svg>30 minutes<svg class="icon tick"><use href="#i-check"/></svg></div><div><svg class="icon"><use href="#i-note"/></svg>When this song ends<svg class="icon tick"><use href="#i-check"/></svg></div></div></div><h3>Sleep timer</h3><p>The music stops by itself once you're asleep.</p></div>
+                    <div class="tile reveal" style="--i:2" data-for="pc"><div class="show"><div class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></div></div><h3>Shortcuts anywhere</h3><p>Also while a game is in front. Media keys work too.</p></div>
+                    <div class="tile reveal"><div class="show"><div class="you"><strong data-count="184">184</strong><span>hours listened</span><div class="heads"><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""><img src="/assets/yield-preview/a-weeknd.webp?v=4" alt=""><img src="/assets/yield-preview/a-dua.webp?v=4" alt=""><img src="/assets/yield-preview/a-sza.webp?v=4" alt=""><img src="/assets/yield-preview/a-tame.webp?v=4" alt=""></div></div></div><h3>What you play</h3><p>Top artists, songs and styles, counted on your <span class="swap" data-say="place">PC</span>.</p></div>
                     <div class="tile reveal" style="--i:1"><div class="show"><div class="ring"><svg viewBox="0 0 116 116"><circle class="t" cx="58" cy="58" r="50"/><circle class="f" cx="58" cy="58" r="50"/></svg><svg class="icon" style="transform:none;stroke-width:1.7"><use href="#i-down"/></svg></div></div><h3>Works offline</h3><p>Download songs, albums and whole playlists.</p></div>
-                    <div class="tile two reveal" style="--i:2"><div class="show" style="display:flex;gap:14px;padding:24px 24px 0"><img src="/assets/yield-preview/w2-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/w1-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><h3>Two looks, any color</h3><p>Halftone or Liquid glass, dark or light, in the colors of whatever's playing. In six languages.</p></div>
+                    <div class="tile two reveal" style="--i:2"><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="phone"><img src="/assets/yield-preview/android/home-halftone.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/android/home-glass.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="pc"><img src="/assets/yield-preview/w2-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/w1-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><h3>Two looks, any color</h3><p>Halftone or Liquid glass, dark or light, in the colors of whatever's playing. In six languages.</p></div>
                 </div>
             </section>
 
@@ -635,7 +674,7 @@
                 <div class="steps">
                     <div class="panel step reveal" style="--i:0"><b>Download</b><span class="swap" data-say="step1">Get <code>Yield.exe</code>. It's one file, with nothing to install.</span></div>
                     <div class="panel step reveal" style="--i:1"><b>Open it</b><span class="swap" data-say="step2">If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>. It asks because the file isn't code-signed.</span></div>
-                    <div class="panel step reveal" style="--i:2"><b>Play something</b><span>A short tour shows you around. At the end you can bring your first playlist.</span></div>
+                    <div class="panel step reveal" style="--i:2"><b>Play something</b><span class="swap" data-say="step3">A short tour shows you around. At the end you can bring your first playlist.</span></div>
                 </div>
             </section>
 
@@ -643,7 +682,7 @@
                 <div class="panel cta reveal" style="overflow:visible">
                     <div class="grow">
                         <h2>Get Yield</h2>
-                        <p>Your library stays on your PC in <code class="swap" data-say="folder">%APPDATA%\Yield</code>.</p>
+                        <p class="swap" data-say="stays">Your library stays on your PC in <code>%APPDATA%\Yield</code>.</p>
                     </div>
                     <div class="dl">
                         <a class="btn dl-main" href="https://github.com/YesD3v/Yield/releases/latest/download/Yield.exe"><svg class="icon os"><use href="#i-windows"/></svg> <span class="swap" data-say="label">Download for Windows</span></a><button class="btn dl-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Pick your system"><svg class="icon"><use href="#i-chev"/></svg></button>
@@ -651,14 +690,14 @@
                             <button type="button" role="menuitemradio" data-kind="windows" aria-checked="true"><svg class="icon"><use href="#i-windows"/></svg><span>Windows<small>10 and 11, 64-bit</small></span><kbd>.exe</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="appimage" aria-checked="false"><svg class="icon"><use href="#i-linux"/></svg><span>Linux<small>Any distribution, 64-bit</small></span><kbd>.AppImage</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="deb" aria-checked="false"><svg class="icon"><use href="#i-debian"/></svg><span>Debian and Ubuntu<small>Installs with your other apps</small></span><kbd>.deb</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
+                            <button type="button" role="menuitemradio" data-kind="apk" aria-checked="false"><svg class="icon"><use href="#i-android"/></svg><span>Android<small>Phones and tablets, 8.0 and newer</small></span><kbd>.apk</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <hr>
                             <h4>Coming soon</h4>
                             <button type="button" role="menuitem" class="later" disabled><svg class="icon"><use href="#i-laptop"/></svg><span>macOS<small>Apple silicon</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-desktop"/></svg><span>macOS<small>Intel</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone"/></svg><span>iOS<small>iPhone and iPad</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
-                            <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone2"/></svg><span>Android<small>Phones and tablets</small></span><svg class="icon"><use href="#i-android"/></svg></button>
                             <hr>
-                            <a class="all" role="menuitem" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
+                            <a class="all" role="menuitem" data-link="/releases" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
                         </div>
                     </div>
                 </div>
@@ -672,7 +711,7 @@
             <span>&copy; <span id="year">2026</span> yes.dev</span>
             <nav>
                 <a href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer">Discord</a>
-                <a href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a data-link="" href="https://github.com/YesD3v/Yield" target="_blank" rel="noopener noreferrer">GitHub</a>
                 <a href="/">YesHub</a>
             </nav>
         </div>
@@ -705,24 +744,30 @@
             var scenes = [];
 
             // ── Which system: the button, the texts and the preview follow what's picked ───────────────
-            var latest = "https://github.com/YesD3v/Yield/releases/latest";
+            var home = "https://github.com/YesD3v/", TOUR = "A short tour shows you around. At the end you can bring your first playlist.";
             var kinds = {
-                windows: { os: "windows", icon: "#i-windows", file: "Yield.exe", label: "Download for Windows", needs: "Windows 10 / 11, 64-bit", size: "9 MB", folder: "%APPDATA%\\Yield",
+                windows: { os: "windows", icon: "#i-windows", file: "Yield.exe", label: "Download for Windows", needs: "Windows 10 / 11, 64-bit", size: "9 MB", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>%APPDATA%\\Yield</code>.",
                     step1: "Get <code>Yield.exe</code>. It's one file, with nothing to install.",
                     step2: "If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>. It asks because the file isn't code-signed." },
-                appimage: { os: "linux", icon: "#i-linux", file: "Yield.AppImage", label: "Download for Linux", needs: "64-bit Linux", size: "One file", folder: "~/.local/share/Yield",
+                appimage: { os: "linux", icon: "#i-linux", file: "Yield.AppImage", label: "Download for Linux", needs: "64-bit Linux", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
                     step1: "Get <code>Yield.AppImage</code>. It runs on any 64-bit distribution from 2022 on.",
                     step2: "Allow it to run in the file's properties, or with <code>chmod +x Yield.AppImage</code>, and open it." },
-                deb: { os: "linux", icon: "#i-debian", file: "yield.deb", label: "Download for Ubuntu", needs: "Ubuntu 22.04, Debian 12 or newer", size: "One file", folder: "~/.local/share/Yield",
+                deb: { os: "linux", icon: "#i-debian", file: "yield.deb", label: "Download for Ubuntu", needs: "Ubuntu 22.04, Debian 12 or newer", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
                     step1: "Get <code>yield.deb</code>, for Debian, Ubuntu and what's built on them.",
-                    step2: "Open it with your software center, or run <code>sudo apt install ./yield.deb</code>. Yield is then with your other apps." }
+                    step2: "Open it with your software center, or run <code>sudo apt install ./yield.deb</code>. Yield is then with your other apps." },
+                apk: { os: "android", icon: "#i-android", file: "Yield.apk", label: "Download for Android", needs: "Android 8.0 or newer", size: "3 MB", repo: "yield-android", place: "phone", stays: "Your library stays on your phone.",
+                    step1: "Get <code>Yield.apk</code> on your phone. It's one small file.",
+                    step2: "Android asks once whether your browser may install apps. Allow it, then tap <b>Install</b>. Updates come in through the app from then on.",
+                    step3: "Search for a song, or paste the link of a playlist from another app into the search." }
             };
             var kind = "windows", dls = $$(".dl");
             function say(what) {
                 $$("[data-say]").forEach(function (el) {
                     var to = what[el.dataset.say];
-                    if (to === undefined || el.innerHTML === to) return;
-                    var set = function () { el.innerHTML = to; el.classList.remove("out"); };
+                    // (What's wanted last counts, also when another text is still on its way.)
+                    if (to === undefined || (el.wants === undefined ? el.innerHTML : el.wants) === to) return;
+                    el.wants = to;
+                    var set = function () { el.innerHTML = el.wants; el.classList.remove("out"); };
                     if (still) return set();
                     el.classList.add("out"); setTimeout(set, 200);
                 });
@@ -732,10 +777,12 @@
                 var what = kinds[k];
                 dls.forEach(function (dl) {
                     var main = $(".dl-main", dl);
-                    main.href = what.known === false ? latest : latest + "/download/" + what.file;
+                    main.href = home + what.repo + "/releases/latest/download/" + what.file;
                     $(".os use", main).setAttribute("href", what.icon);
                     $$("[data-kind]", dl).forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.kind === k)); });
                 });
+                $$("[data-link]").forEach(function (a) { a.href = home + what.repo + a.dataset.link; });
+                root.dataset.on = what.os === "android" ? "phone" : "pc";
                 say(what);
                 if (!quiet) shows(what.os);
             }
@@ -762,21 +809,25 @@
             document.addEventListener("click", function (e) { if (!e.target.closest(".dl-menu")) close(); });
 
             // How often it was downloaded, and which builds the newest version has. One that isn't out yet waits with the ones that are coming.
-            fetch("https://api.github.com/repos/YesD3v/Yield/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (all) {
-                var files = Object.keys(kinds).map(function (k) { return kinds[k].file; }), total = 0;
-                all.forEach(function (r) { r.assets.forEach(function (a) { if (files.indexOf(a.name) >= 0) total += a.download_count; }); });
-                $("#dlCount").textContent = new Intl.NumberFormat("en").format(total);
-                $("#dlChip").hidden = total === 0;
-                var newest = all.filter(function (r) { return !r.draft && !r.prerelease; })[0];
-                if (!newest || /[?&]all\b/.test(location.search)) return;
-                Object.keys(kinds).forEach(function (k) {
-                    var a = newest.assets.filter(function (a) { return a.name === kinds[k].file; })[0];
-                    if (a) { kinds[k].size = Math.round(a.size / 1048576) + " MB"; return; }
-                    $$('[data-kind="' + k + '"]').forEach(function (b) { b.disabled = true; $("kbd", b).textContent = ""; var rest = $(".later", b.parentNode); b.parentNode.insertBefore(b, rest); });
-                    if (kind === k) pick("windows");
-                });
-                say(kinds[kind]);
-            }).catch(function () {});
+            var total = 0;
+            ["Yield", "yield-android"].forEach(function (repo) {
+                var its = Object.keys(kinds).filter(function (k) { return kinds[k].repo === repo; });
+                fetch("https://api.github.com/repos/YesD3v/" + repo + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (all) {
+                    var files = its.map(function (k) { return kinds[k].file; });
+                    all.forEach(function (r) { r.assets.forEach(function (a) { if (files.indexOf(a.name) >= 0) total += a.download_count; }); });
+                    $("#dlCount").textContent = new Intl.NumberFormat("en").format(total);
+                    $("#dlChip").hidden = total === 0;
+                    var newest = all.filter(function (r) { return !r.draft && !r.prerelease; })[0];
+                    if (!newest || /[?&]all\b/.test(location.search)) return;
+                    its.forEach(function (k) {
+                        var a = newest.assets.filter(function (a) { return a.name === kinds[k].file; })[0];
+                        if (a) { kinds[k].size = Math.round(a.size / 1048576) + " MB"; return; }
+                        $$('[data-kind="' + k + '"]').forEach(function (b) { b.disabled = true; $("kbd", b).textContent = ""; var rest = $(".later", b.parentNode); b.parentNode.insertBefore(b, rest); });
+                        if (kind === k) pick("windows");
+                    });
+                    say(kinds[kind]);
+                }).catch(function () {});
+            });
 
             // ── The preview: real pictures of Yield, switching between looks and colors ───────────────
             // spots: where the app draws its waveform. The pictures were taken without it, and it moves here instead.
@@ -791,46 +842,196 @@
             ];
             var HOLD = 6200, looks = $("#looks"), caption = $("#lookCaption"), stage = $("#stage"), imgs = $$("#screen img"), mini = $("#miniFront");
             var current = -1, timer = null, visible = true, now4 = null, want4 = null;
-            looks.style.setProperty("--hold", HOLD + "ms");
-            shots.forEach(function (s, i) {
-                s.on = 0;
-                var b = document.createElement("button");
-                b.type = "button"; b.setAttribute("role", "tab"); b.style.setProperty("--dot", s.accent);
-                b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
-                b.addEventListener("click", function () { show(i); });
-                looks.appendChild(b);
-            });
+            shots.forEach(function (s) { s.on = 0; });
+            // The tabs under it, and the bar in the one that's on: it fills up until it goes on by itself.
+            function tabs(list, pickOne) {
+                looks.textContent = "";
+                list.forEach(function (s, i) {
+                    var b = document.createElement("button");
+                    b.type = "button"; b.setAttribute("role", "tab"); b.style.setProperty("--dot", s.accent);
+                    b.innerHTML = "<i></i>" + s.name + '<span class="bar"></span>';
+                    b.addEventListener("click", function () { pickOne(i); });
+                    looks.appendChild(b);
+                });
+            }
+            function mark(i, from, to, ms) {
+                looks.style.setProperty("--hold", ms + "ms"); looks.style.setProperty("--from", from); looks.style.setProperty("--to", to);
+                $$("button", looks).forEach(function (b, k) {
+                    b.classList.toggle("on", k === i); b.setAttribute("aria-selected", String(k === i));
+                    var bar = $(".bar", b); bar.replaceWith(bar.cloneNode());
+                });
+            }
+            function paint(s) {
+                root.style.setProperty("--accent", s.accent); root.style.setProperty("--a", s.wave[0]); root.style.setProperty("--b", s.wave[1]); root.style.setProperty("--c", s.wave[3]);
+                want4 = s.wave.map(rgb); if (!now4) now4 = want4.map(function (c) { return c.slice(); });
+                if (bg) bg.colors(s.wave);
+            }
             function show(i) {
                 if (i === current) return;
                 current = i;
                 var s = shots[i];
                 imgs.forEach(function (im, k) { im.classList.toggle("on", k === i); });
-                $$("button", looks).forEach(function (b, k) {
-                    b.classList.toggle("on", k === i); b.setAttribute("aria-selected", String(k === i));
-                    var bar = $(".bar", b); bar.replaceWith(bar.cloneNode());
-                });
+                mark(i, 0, 1, HOLD);
                 caption.textContent = s.caption + (stage.dataset.os === "linux" ? ", on Linux too" : "");
-                root.style.setProperty("--accent", s.accent); root.style.setProperty("--a", s.wave[0]); root.style.setProperty("--b", s.wave[1]); root.style.setProperty("--c", s.wave[3]);
                 var fresh = "/assets/yield-preview/f" + (i + 1) + ".webp?v=4";
-                if (mini.getAttribute("src") !== fresh) { var im = new Image(); im.src = fresh; mini.style.opacity = 0; setTimeout(function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { if (current === i) { mini.src = fresh; mini.style.opacity = 1; } }); }, still ? 0 : 280); }
-                want4 = s.wave.map(rgb); if (!now4) now4 = want4.map(function (c) { return c.slice(); });
-                if (bg) bg.colors(s.wave);
+                if (mini.getAttribute("src") !== fresh) { var im = new Image(); im.src = fresh; mini.style.opacity = 0; setTimeout(function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { if (current === i) { mini.src = fresh; mini.style.opacity = ""; } }); }, still ? 0 : 280); }
+                paint(s);
                 var next = imgs[(i + 1) % imgs.length]; if (next.loading === "lazy") next.loading = "eager";
                 schedule();
             }
             function schedule() {
                 clearTimeout(timer);
                 if (still || !visible) return;
-                timer = setTimeout(function () { show((current + 1) % shots.length); }, HOLD);
+                timer = phones.on ? setTimeout(phones.next, STAY) : setTimeout(function () { show((current + 1) % shots.length); }, HOLD);
             }
-            // Another system: its own pictures, where there are some.
-            function shows(os) {
-                stage.dataset.os = os;
-                imgs.forEach(function (im) {
-                    var own = im.dataset[os]; if (!own || im.dataset.shown === os) return;
-                    im.dataset.shown = os; im.srcset = own; im.src = own.split(" ")[0];
+
+            // ── Android: phones in the same place. One in front, the others around it; waiting, a swipe or a tap on one moves them on ─────
+            var STAY = 3900;
+            var GLASS = { accent: "#f3b0e6", wave: ["#c13a9d", "#6b2a8c", "#f7a35c", "#3a1140"] }, HALF = { accent: "#efece2", wave: ["#8a8674", "#4b493f", "#d8352f", "#26251f"] },
+                LIGHT = { accent: "#f9cdf0", wave: ["#d889cb", "#8d569e", "#f7b98a", "#4a2850"] }, NIGHT = { accent: "#c8b8ff", wave: ["#6f4fe6", "#392691", "#e06ad0", "#161044"] },
+                AMBER = { accent: "#ffc195", wave: ["#b8652b", "#5f3012", "#e7825b", "#2c1609"] }, MINT = { accent: "#a5eadd", wave: ["#239c90", "#1d4d5b", "#e0a53a", "#0e272b"] };
+            var rows = [
+                { name: "Home", accent: GLASS.accent, pics: [
+                    ["home-glass", "Liquid glass takes the colors of the cover that's playing"],
+                    ["player-glass", "Lyrics, sound, sleep timer and queue are one tap away"],
+                    ["lyrics-glass", "Lyrics word by word. Tap a line to jump there"],
+                    ["queue-glass", "Drag what's next into the order you like"]] },
+                { name: "Halftone", accent: HALF.accent, pics: [
+                    ["home-halftone", "Halftone: near black, with your mixes as dots", HALF],
+                    ["home-halftone-2", "Mixes around the artists you play most", HALF],
+                    ["player-halftone", "The player in Halftone: flat, dark and quiet", HALF],
+                    ["lyrics-halftone", "The line that's sung is sharp, the others wait out of focus", HALF],
+                    ["queue-halftone", "When the queue runs out, songs like yours go on", HALF],
+                    ["settings-looks", "Pick a look and a color, or let the cover decide", HALF]] },
+                { name: "Search", accent: MINT.accent, pics: [
+                    ["search-halftone", "Search, with a card for every genre and mood", MINT],
+                    ["explore-halftone", "Explore: a new album for you, and what's hot right now", HALF],
+                    ["artist-halftone", "Artists, with their top songs and every album", HALF]] },
+                { name: "Library", accent: NIGHT.accent, pics: [
+                    ["library-halftone", "The Library, with your pinned playlists on top", HALF],
+                    ["playlist-halftone", "Playlists without a picture get a cover of their own", NIGHT],
+                    ["playlist-glass", "One tap, and a whole playlist plays offline", NIGHT],
+                    ["library-glass", "Everything you've saved, in the look you like", GLASS],
+                    ["library-glass-light", "Dark or light", LIGHT]] },
+                { name: "Explore", accent: AMBER.accent, pics: [
+                    ["explore-glass", "New music every time you look", GLASS],
+                    ["artist-glass", "Play an artist, shuffle them, or start their mix", AMBER]] },
+                { name: "Sound", accent: GLASS.accent, pics: [
+                    ["menu-glass", "Hold a song down for everything you can do with it"],
+                    ["sound-glass", "Speed, pitch and reverb, even for a single song"],
+                    ["equalizer-glass", "An equalizer, with curves that are ready to use"]] },
+                { name: "You", accent: GLASS.accent, pics: [
+                    ["you-glass", "Your top artists, songs and hours"]] }
+            ];
+            var phones = (function () {
+                var box = $("#phones"), pics = [], first = [], els = [], my = { on: false };
+                rows.forEach(function (r, n) { first.push(pics.length); r.pics.forEach(function (p, k) { pics.push({ file: p[0], caption: p[1], look: p[2] || GLASS, row: n, from: k / r.pics.length, to: (k + 1) / r.pics.length }); }); });
+                var N = pics.length, at = 0, to = 0, speed = 0, fan = 0, pace = 0, wait = 0, grip = null, thrown = false, told = -1, drawn = "";
+                function round(i) { return ((Math.round(i) % N) + N) % N; }
+                /** How far one is from the front, the short way round. */
+                function away(i) { var d = ((i - at) % N + N) % N; return d > N / 2 ? d - N : d; }
+                function build() {
+                    if (els.length) return;
+                    pics.forEach(function (p, i) {
+                        var d = document.createElement("div"), im = document.createElement("img");
+                        d.className = "phone"; im.alt = "Yield for Android. " + p.caption; im.width = 720; im.height = 1473; im.decoding = "async"; im.draggable = false;
+                        d.appendChild(im); d.appendChild(document.createElement("i"));
+                        d.addEventListener("click", function () { if (!thrown) go(i); });
+                        box.appendChild(d); els.push(d);
+                    });
+                }
+                // Only what's about to be seen is fetched, and nothing at all before Android is picked.
+                function load(i) {
+                    var im = els[i].firstChild; if (im.src) return;
+                    im.addEventListener("load", function () { im.classList.add("in"); }, { once: true });
+                    im.src = "/assets/yield-preview/android/" + pics[i].file + ".webp?v=4";
+                }
+                function tell(i) {
+                    var p = pics[told = round(i)];
+                    mark(p.row, p.from, p.to, STAY); caption.textContent = p.caption; paint(p.look);
+                }
+                function go(i) { var d = ((i - to) % N + N) % N; to = Math.round(to + (d > N / 2 ? d - N : d)); tell(to); schedule(); }
+                function lay() {
+                    var W = box.clientWidth, H = box.clientHeight, P = H * 720 / 1473, now = [at.toFixed(4), fan.toFixed(4), W, H].join();
+                    if (now === drawn) return;
+                    drawn = now;
+                    // How many fit next to the one in front.
+                    var far = clamp((W / P - 1) / 1.1, .9, 2);
+                    els.forEach(function (el, i) {
+                        var d = away(i), a = Math.abs(d), side = d < 0 ? -1 : 1, seen = a < far + .95;
+                        el.style.visibility = seen ? "visible" : "hidden";
+                        if (a < far + 1.5) load(i);
+                        if (!seen) return;
+                        var one = Math.min(a, 1), two = clamp(a - 1), three = clamp(a - 2);
+                        var x = side * P * (.9 * one + .66 * two + .45 * three) * fan, z = -170 * one - 150 * two - 120 * three;
+                        el.style.transform = "translate(-50%, 0) translate3d(" + x.toFixed(2) + "px," + ((1 - fan) * 46).toFixed(2) + "px," + z.toFixed(2) + "px) rotateY(" + (-side * (24 * one + 6 * two) * fan).toFixed(3) + "deg)";
+                        el.style.opacity = (clamp(far + .95 - a) * clamp(fan * 1.6 - a * .25)).toFixed(3);
+                        el.lastChild.style.opacity = (.4 * one + .22 * two).toFixed(3);
+                    });
+                }
+                /** One spring for both: how far it has gone round, and how far they've come out from behind the first one. */
+                function spring(x, v, goal, w, dt) { var y = x - goal, k = (v + w * y) * dt, e = Math.exp(-w * dt); return [goal + (y + k) * e, (v - w * k) * e]; }
+                my.step = function (dt) {
+                    if (still) { at = to; fan = 1; return lay(); }
+                    var s;
+                    if (!grip || !grip.moved) { s = spring(at, speed, to, 7, dt); at = s[0]; speed = s[1]; if (Math.abs(at - to) < .0004 && Math.abs(speed) < .002) { at = to; speed = 0; } }
+                    wait -= dt;
+                    if (wait <= 0 || els[round(to)].firstChild.classList.contains("in")) { s = spring(fan, pace, 1, 5.2, dt); fan = s[0]; pace = s[1]; }
+                    lay();
+                };
+                my.next = function () { go(to + 1); };
+                my.open = function () { build(); box.hidden = false; my.on = true; fan = pace = 0; wait = .9; drawn = ""; at = to = Math.round(to); lay(); tabs(rows, function (n) { go(first[n]); }); tell(to); schedule(); };
+                my.close = function () { box.hidden = true; my.on = false; grip = null; };
+
+                // A finger or the mouse moves them along.
+                function unit() { return box.clientHeight * 720 / 1473 * .9; }
+                box.addEventListener("pointerdown", function (e) { if (!e.button) grip = { id: e.pointerId, x: e.clientX, at: at, last: e.clientX, time: performance.now(), v: 0, moved: false }; });
+                window.addEventListener("pointermove", function (e) {
+                    if (!grip || e.pointerId !== grip.id) return;
+                    var dx = e.clientX - grip.x, t = performance.now();
+                    if (!grip.moved) { if (Math.abs(dx) < 7) return; grip.moved = true; grip.x = e.clientX; grip.at = at; dx = 0; clearTimeout(timer); box.classList.add("held"); }
+                    grip.v = mix(grip.v, (e.clientX - grip.last) / Math.max(1, t - grip.time), .4); grip.last = e.clientX; grip.time = t;
+                    at = to = grip.at - dx / unit(); speed = 0;
+                    if (round(at) !== told) tell(at);
+                    if (still) my.step(1); // (nothing else draws then)
                 });
-                var i = Math.max(0, current); current = -1; show(i);
+                function leave(e) {
+                    if (!grip || e.pointerId !== grip.id) return;
+                    var g = grip; grip = null;
+                    if (!g.moved) return;
+                    box.classList.remove("held"); thrown = true; setTimeout(function () { thrown = false; }, 60);
+                    var v = performance.now() - g.time > 90 ? 0 : g.v; // (held still before it was let go)
+                    speed = -v * 1000 / unit();
+                    to = Math.round(clamp(at + speed * .16, g.at - 3, g.at + 3));
+                    tell(to); schedule();
+                    if (still) my.step(1);
+                }
+                window.addEventListener("pointerup", leave); window.addEventListener("pointercancel", leave);
+                return my;
+            })();
+
+            // Another system: its own pictures. The place they're in takes its new height softly.
+            var miniHome = function () {};
+            function shows(os) {
+                var was = stage.dataset.os, moved = (os === "android") !== phones.on, high = stage.offsetHeight, set = function () {
+                    if (os === "android") return phones.open();
+                    if (phones.on) phones.close();
+                    imgs.forEach(function (im) {
+                        var own = im.dataset[os]; if (!own || im.dataset.shown === os) return;
+                        im.dataset.shown = os; im.srcset = own; im.src = own.split(" ")[0];
+                    });
+                    if (moved || !looks.firstChild) tabs(shots, show);
+                    var i = Math.max(0, current); current = -1; show(i);
+                };
+                stage.dataset.os = os;
+                if (!moved) return os === "android" ? undefined : set();
+                miniHome();
+                if (still || !looks.firstChild) return set();
+                var now = stage.offsetHeight;
+                if (Math.abs(now - high) > 2 && stage.animate) stage.animate([{ height: high + "px" }, { height: now + "px" }], { duration: 620, easing: "cubic-bezier(.2, .7, .2, 1)" });
+                looks.classList.add("out"); caption.classList.add("out");
+                set.apply(null);
+                setTimeout(function () { looks.classList.remove("out"); caption.classList.remove("out"); }, 60);
             }
             // ── The background: soft color in the preview's palette, moving as if a song were playing ─────
             // A made-up song drives it: a kick on every beat, a snare on 2 and 4, hi-hats, and bars that get
@@ -1127,6 +1328,8 @@
                     line(); x.strokeStyle = "#fff"; x.lineWidth = 2.6; x.stroke();
                     pts.forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = "#fff"; x.fill(); });
                 });
+                var naps = $$("#naps div"), nap = 1, turnIn = 2.4;
+                if (!still) scene($("#naps"), function (t, dt) { turnIn -= dt; if (turnIn > 0) return; turnIn = 2.4; naps[nap].classList.remove("on"); nap = (nap + 1) % naps.length; naps[nap].classList.add("on"); });
                 var hours = $("[data-count]");
                 if (!still) scene(hours, function (t, dt, since) { hours.textContent = Math.round(184 * out(since / 1.6)); });
             })();
@@ -1201,6 +1404,7 @@
                     }, still ? 0 : 420);
                 }
                 box.addEventListener("dblclick", goHome);
+                miniHome = goHome;
                 // Too far from the preview, it has no business on the page any more.
                 window.addEventListener("scroll", function () {
                     if (box.parentNode !== document.body) return;
@@ -1219,13 +1423,13 @@
                 var k = still ? 1 : 1 - Math.exp(-dt * 1.6);
                 if (now4) for (var i = 0; i < 4; i++) for (var j = 0; j < 3; j++) now4[i][j] += (want4[i][j] - now4[i][j]) * k;
                 if (bg) bg.draw(t, k, band);
-                if (visible) { place(still ? 1 : 1 - Math.exp(-dt * 6)); drawFlow(t, still ? 1 : dt); }
+                if (visible) { place(still ? 1 : 1 - Math.exp(-dt * 6)); if (phones.on) phones.step(dt); else drawFlow(t, still ? 1 : dt); }
                 scenes.forEach(function (s) { if (s.seen || still) s.draw(t, dt, Math.max(0, (now - s.since) / 1000)); });
             }
             function loop(now) { frame(now); requestAnimationFrame(loop); }
 
             var ua = navigator.userAgent;
-            pick(/Linux|X11/.test(ua) && !/Android/.test(ua) ? (/Ubuntu|Debian/.test(ua) ? "deb" : "appimage") : "windows", true);
+            pick(/Android/.test(ua) ? "apk" : /Linux|X11/.test(ua) ? (/Ubuntu|Debian/.test(ua) ? "deb" : "appimage") : "windows", true);
             shows(kinds[kind].os);
             if (still) { frame(performance.now()); document.addEventListener("click", function () { setTimeout(function () { frame(performance.now()); }, 0); }); window.addEventListener("load", function () { frame(performance.now()); }); }
             else requestAnimationFrame(loop);
