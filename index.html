@@ -1178,14 +1178,17 @@
 
 <body>
 
-    <!-- YesDev has its own site now: this says so, then goes there after five seconds. Esc stays here. -->
+    <!-- YesDev has its own site now: this says so, then goes there after five seconds, unless they press No. -->
     <dialog class="moved" id="moved" tabindex="-1" autofocus aria-labelledby="movedTitle">
         <a class="moved-site" href="https://yesdev.net/" tabindex="-1" aria-hidden="true"><img src="https://yesdev.net/assets/og.png" width="1200" height="630" alt=""></a>
         <div class="moved-text">
             <h2 id="movedTitle"><span>Is YesDev still here?</span> No, it&rsquo;s on yesdev.net now.</h2>
             <div class="moved-foot">
                 <p><span class="moved-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Taking you there in <b id="movedLeft">5</b></span></p>
-                <a class="moved-go" id="movedGo" href="https://yesdev.net/">Go now</a>
+                <div class="moved-pick">
+                    <button class="moved-go moved-no" id="movedNo" type="button">No, stay</button>
+                    <a class="moved-go" href="https://yesdev.net/">Go now</a>
+                </div>
             </div>
         </div>
     </dialog>
@@ -1206,8 +1209,11 @@
         .moved-dots { display: flex; gap: 6px; }
         .moved-dots i { width: 10px; height: 10px; border-radius: 50%; background: #f6f6f6; transition: transform .6s cubic-bezier(.16, 1, .3, 1), opacity .6s; }
         .moved-dots i.out { transform: scale(.35); opacity: .5; }
-        .moved-go { display: inline-block; padding: 13px 24px; border-radius: 99px; background: #f6f6f6; color: #090909; font-size: 1rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+        .moved-go { display: inline-block; padding: 13px 22px; white-space: nowrap; border-radius: 99px; background: #f6f6f6; color: #090909; font-size: 1rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
         .moved-go:hover { background: #fff; }
+        .moved-pick { display: flex; gap: 10px; }
+        .moved-no { border: 0; background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); color: #f6f6f6; font-family: inherit; cursor: pointer; }
+        .moved-no:hover { background: rgba(255, 255, 255, .1); }
         .moved-go:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 3px; }
         @media (prefers-reduced-motion: no-preference) {
             .moved[open] { animation: moved-in .8s cubic-bezier(.16, 1, .3, 1); }
@@ -1225,7 +1231,9 @@
                 n--; left.textContent = n; dots[n].className = "out";
                 if (n < 1) { clearInterval(timer); location.replace("https://yesdev.net/"); }
             }, 1000);
-            box.addEventListener("close", function () { clearInterval(timer); });
+            function stay() { clearInterval(timer); }
+            document.getElementById("movedNo").addEventListener("click", function () { stay(); if (box.close) box.close(); else box.removeAttribute("open"); });
+            box.addEventListener("close", stay);        // Esc
         })();
     </script>
 
