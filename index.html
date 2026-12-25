@@ -5,27 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#080808">
 
-    <title>YesHub</title>
+    <title>YesDev</title>
+    <link rel="canonical" href="https://yesdev.net/">
+    <noscript><meta http-equiv="refresh" content="5;url=https://yesdev.net/"></noscript>
+    <link rel="preload" as="image" href="https://yesdev.net/assets/og.png">
 
     <link rel="icon" type="image/png" href="/assets/YesHub.png">
     <link rel="shortcut icon" type="image/png" href="/assets/YesHub.png">
 
     <!-- Discord / OG embed -->
     <meta property="og:type"         content="website">
-    <meta property="og:url"          content="https://yesd3v.github.io">
-    <meta property="og:title"        content="YesHub">
-    <meta property="og:description"  content="Scripts, tools &amp; executors by yes.dev">
-    <meta property="og:image"        content="https://yesd3v.github.io/assets/YesHub-Banner.png">
-    <meta property="og:image:width"  content="1280">
-    <meta property="og:image:height" content="640">
+    <meta property="og:url"          content="https://yesdev.net/">
+    <meta property="og:title"        content="YesDev">
+    <meta property="og:description"  content="The maker of Yield, a native music player for Windows, Linux, Android and iPhone.">
+    <meta property="og:image"        content="https://yesdev.net/assets/og.png">
+    <meta property="og:image:width"  content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter card -->
     <meta name="twitter:card"        content="summary_large_image">
-    <meta name="twitter:title"       content="YesHub">
-    <meta name="twitter:description" content="Scripts, tools &amp; executors by yes.dev">
-    <meta name="twitter:image"       content="https://yesd3v.github.io/assets/YesHub-Banner.png">
+    <meta name="twitter:title"       content="YesDev">
+    <meta name="twitter:description" content="The maker of Yield, a native music player for Windows, Linux, Android and iPhone.">
+    <meta name="twitter:image"       content="https://yesdev.net/assets/og.png">
 
-    <meta name="description" content="Scripts, tools &amp; executors by yes.dev">
+    <meta name="description" content="The maker of Yield, a native music player for Windows, Linux, Android and iPhone.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1174,6 +1177,58 @@
 </head>
 
 <body>
+
+    <!-- YesDev has its own site now: this says so, then goes there after five seconds. Esc stays here. -->
+    <dialog class="moved" id="moved" tabindex="-1" autofocus aria-labelledby="movedTitle">
+        <a class="moved-site" href="https://yesdev.net/" tabindex="-1" aria-hidden="true"><img src="https://yesdev.net/assets/og.png" width="1200" height="630" alt=""></a>
+        <div class="moved-text">
+            <h2 id="movedTitle"><span>Is YesDev still here?</span> No, it&rsquo;s on yesdev.net now.</h2>
+            <div class="moved-foot">
+                <p><span class="moved-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Taking you there in <b id="movedLeft">5</b></span></p>
+                <a class="moved-go" id="movedGo" href="https://yesdev.net/">Go now</a>
+            </div>
+        </div>
+    </dialog>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+    <style>
+        .moved { position: fixed; inset: 0; margin: auto; width: min(600px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); padding: 0; overflow: auto;
+            border: 1px solid rgba(255, 255, 255, .16); border-radius: 28px; background: #090909; color: #f6f6f6; font-family: "Mona Sans", system-ui, sans-serif; }
+        .moved:focus { outline: none; }
+        .moved::backdrop { background: rgba(0, 0, 0, .78); }
+        .moved * { box-sizing: border-box; margin: 0; }
+        .moved-site, .moved-site img { display: block; width: 100%; height: auto; }
+        .moved-text { padding: 26px 28px 28px; }
+        .moved h2 { font-size: clamp(1.5rem, 5.4vw, 2rem); line-height: 1.12; font-weight: 700; font-stretch: 112%; letter-spacing: -.02em; color: #f6f6f6; text-wrap: balance; }
+        .moved h2 span { display: block; color: rgba(255, 255, 255, .54); }
+        .moved-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 24px; margin-top: 26px; }
+        .moved p { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 1rem; line-height: 1.4; color: rgba(255, 255, 255, .76); font-variant-numeric: tabular-nums; }
+        .moved b { color: #f6f6f6; font-weight: 600; }
+        .moved-dots { display: flex; gap: 6px; }
+        .moved-dots i { width: 10px; height: 10px; border-radius: 50%; background: #f6f6f6; transition: transform .6s cubic-bezier(.16, 1, .3, 1), opacity .6s; }
+        .moved-dots i.out { transform: scale(.35); opacity: .5; }
+        .moved-go { display: inline-block; padding: 13px 24px; border-radius: 99px; background: #f6f6f6; color: #090909; font-size: 1rem; font-weight: 600; line-height: 1.3; text-decoration: none; }
+        .moved-go:hover { background: #fff; }
+        .moved-go:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 3px; }
+        @media (prefers-reduced-motion: no-preference) {
+            .moved[open] { animation: moved-in .8s cubic-bezier(.16, 1, .3, 1); }
+            .moved[open]::backdrop { animation: moved-dim .5s ease-out; }
+            @keyframes moved-in { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+            @keyframes moved-dim { from { opacity: 0; } }
+        }
+        @media (prefers-reduced-motion: reduce) { .moved-dots i { transition: none; } }
+    </style>
+    <script>
+        (function () {
+            var box = document.getElementById("moved"), left = document.getElementById("movedLeft"), dots = box.querySelectorAll("i"), n = 5;
+            if (box.showModal) { box.showModal(); box.focus({ preventScroll: true }); } else box.setAttribute("open", "");
+            var timer = setInterval(function () {
+                n--; left.textContent = n; dots[n].className = "out";
+                if (n < 1) { clearInterval(timer); location.replace("https://yesdev.net/"); }
+            }, 1000);
+            box.addEventListener("close", function () { clearInterval(timer); });
+        })();
+    </script>
+
 
     <div class="bg" aria-hidden="true">
         <canvas class="bg-dots" data-variant="home"></canvas>

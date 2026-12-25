@@ -2,183 +2,24 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080808">
-
-    <title>Yex Executor</title>
-
-    <link rel="icon" type="image/png" href="/assets/Yex.png">
-    <link rel="shortcut icon" type="image/png" href="/assets/Yex.png">
-
-    <!-- Discord / OG embed -->
-    <meta property="og:type"        content="website">
-    <meta property="og:url"         content="https://yesd3v.github.io/yex">
-    <meta property="og:title"       content="Yex Executor">
-    <meta property="og:description" content="Download Yex Executor&#10;Free Roblox executor by yes.dev">
-    <meta property="og:image"       content="https://yesd3v.github.io/assets/Yex-Banner.png">
-    <meta property="og:image:width"  content="1280">
-    <meta property="og:image:height" content="640">
-
-    <!-- Twitter card (Discord also reads these as fallback) -->
-    <meta name="twitter:card"        content="summary_large_image">
-    <meta name="twitter:title"       content="Yex Executor">
-    <meta name="twitter:description" content="Download Yex Executor&#10;Free Roblox executor by yes.dev">
-    <meta name="twitter:image"       content="https://yesd3v.github.io/assets/Yex-Banner.png">
-
-    <!-- Plain meta description -->
-    <meta name="description" content="Download Yex Executor. Free Roblox executor by yes.dev">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-    <link rel="stylesheet" href="/assets/site.css">
-
-    <style>
-        .product {
-            display: flex;
-            align-items: center;
-        }
-
-        .product .wrap-narrow {
-            width: min(520px, calc(100% - 32px));
-        }
-
-        .help {
-            margin-top: 16px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 16px 18px;
-            color: var(--text);
-            text-decoration: none;
-            border-color: rgba(88,101,242,.25);
-            transition: border-color .3s ease, transform .3s var(--ease);
-        }
-
-        .help:hover {
-            border-color: rgba(88,101,242,.6);
-            transform: translateY(-2px);
-        }
-
-        .help-icon {
-            width: 40px;
-            height: 40px;
-            flex-shrink: 0;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: rgba(88,101,242,.12);
-            border: 1px solid rgba(88,101,242,.3);
-            color: var(--discord);
-            font-size: 22px;
-        }
-
-        .help-title {
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .help-sub {
-            font-size: 13px;
-            color: var(--text-3);
-        }
-
-        .help .arrow {
-            margin-left: auto;
-            font-size: 18px;
-            color: var(--text-3);
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- This page lives on yesdev.net now. The rest of the address (?... and #...) comes along. -->
+    <script>location.replace("https://yesdev.net/yex/" + location.search + location.hash);</script>
+    <noscript><meta http-equiv="refresh" content="0;url=https://yesdev.net/yex/"></noscript>
+    <link rel="canonical" href="https://yesdev.net/yex/">
+    <title>Yex - YesDev</title>
+    <meta name="description" content="A free Roblox executor for Windows.">
+    <meta property="og:site_name" content="YesDev">
+    <meta property="og:title" content="Yex">
+    <meta property="og:description" content="A free Roblox executor for Windows.">
+    <meta property="og:image" content="https://yesdev.net/assets/og-yex.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Yex, written in dots">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta property="og:url" content="https://yesdev.net/yex/">
+    <meta name="theme-color" content="#090909">
+    <style>html { background: #090909; color-scheme: dark; } a { display: block; padding: 24px; color: #f6f6f6; font: 17px/1.5 system-ui, sans-serif; }</style>
 </head>
-
-<body>
-
-    <div class="bg" aria-hidden="true">
-        <canvas class="bg-dots" data-variant="page"></canvas>
-    </div>
-
-    <div id="custom-scrollbar" aria-hidden="true">
-        <div id="custom-scrollbar-thumb"></div>
-    </div>
-
-    <header class="topbar">
-        <div class="wrap">
-            <a class="back" href="/">
-                <svg class="icon icon-stroke" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                YesHub
-            </a>
-            <a class="wordmark" href="/"><img src="/assets/YesHub.png" alt="">YesHub</a>
-        </div>
-    </header>
-
-    <main class="product">
-        <div class="wrap-narrow">
-
-            <!-- Hero -->
-            <section class="panel product-hero has-banner reveal" style="--i:0">
-
-                <div class="product-banner"><img src="/assets/Yex-Banner.png" alt=""></div>
-
-                <div class="logo-wrap">
-                    <img src="/assets/Yex.png" alt="Yex Executor">
-                </div>
-
-                <h1 class="product-title">Yex Executor</h1>
-                <p class="product-sub">Free Roblox executor by yes.dev.</p>
-
-                <div class="product-actions">
-                    <a class="btn btn-primary" href="https://github.com/YesD3v/yesd3v.github.io/releases/download/release/Yex.exe" download="Yex.exe">
-                        <svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
-                        Download for Windows
-                    </a>
-                </div>
-
-                <div class="product-meta">
-                    <span class="chip dl-chip" id="dlChip" hidden>
-                        <svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
-                        <strong id="dlCount">-</strong> downloads
-                    </span>
-                    <span class="chip">Yex.exe</span>
-                    <span class="chip">Windows</span>
-                    <span class="chip">Free</span>
-                </div>
-
-            </section>
-
-            <!-- Support -->
-            <a class="panel help reveal" style="--i:1" href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer">
-                <div class="help-icon">
-                    <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.95 19.95 0 0 0 5.993 3.03.078.078 0 0 0 .084-.027c.461-.63.873-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.17 13.17 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.794 8.18 1.794 12.061 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127c-.598.345-1.22.64-1.873.893a.077.077 0 0 0-.04.107c.36.698.771 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.91 19.91 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177.838-9.674-3.549-13.66a.061.061 0 0 0-.032-.029ZM8.02 15.33c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.42 2.157-2.42 1.21 0 2.166 1.097 2.157 2.42 0 1.333-.956 2.419-2.157 2.419Zm7.974 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.42 2.157-2.42 1.21 0 2.166 1.097 2.157 2.42 0 1.333-.956 2.419-2.157 2.419Z"/></svg>
-                </div>
-                <div>
-                    <div class="help-title">Need help?</div>
-                    <div class="help-sub">Ask in the YesHub Discord community</div>
-                </div>
-                <svg class="icon arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="wrap">
-            <span>&copy; <span id="year">2026</span> yes.dev</span>
-            <nav class="footer-links">
-                <a href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer">Discord</a>
-                <a href="https://scriptblox.com/u/YesDev" target="_blank" rel="noopener noreferrer">ScriptBlox</a>
-                <a href="/">YesHub</a>
-            </nav>
-        </div>
-    </footer>
-
-    <script src="/assets/dots.js"></script>
-    <script src="/assets/site.js"></script>
-    <script>
-        loadDownloadCount(
-            "https://api.github.com/repos/YesD3v/yesd3v.github.io/releases/tags/release",
-            name => name === "Yex.exe"
-        );
-    </script>
-
-</body>
+<body><a href="https://yesdev.net/yex/">yesdev.net/yex</a></body>
 </html>

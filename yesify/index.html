@@ -2,179 +2,24 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080808">
-
-    <title>Yesify - Spotify Ad Blocker &amp; Mini Player</title>
-
-    <link rel="icon" type="image/png" href="/assets/Yesify.png">
-    <link rel="shortcut icon" type="image/png" href="/assets/Yesify.png">
-
-    <!-- Discord / OG embed -->
-    <meta property="og:type"        content="website">
-    <meta property="og:url"         content="https://yesd3v.github.io/yesify">
-    <meta property="og:title"       content="Yesify - Spotify Ad Blocker &amp; Mini Player">
-    <meta property="og:description" content="Download Yesify extension by yes.dev&#10;Spotify Ad Blocker, Unlocked Resizable Mini Player &amp; In-Page Glass UI">
-    <meta property="og:image"       content="https://yesd3v.github.io/assets/Yesify-Ext-Banner.png">
-    <meta property="og:image:width"  content="1280">
-    <meta property="og:image:height" content="640">
-
-    <!-- Twitter card -->
-    <meta name="twitter:card"        content="summary_large_image">
-    <meta name="twitter:title"       content="Yesify - Spotify Ad Blocker &amp; Mini Player">
-    <meta name="twitter:description" content="Download Yesify extension by yes.dev. Spotify Ad Blocker &amp; Unlocked Mini Player">
-    <meta name="twitter:image"       content="https://yesd3v.github.io/assets/Yesify-Ext-Banner.png">
-
-    <!-- Plain meta description -->
-    <meta name="description" content="Download Yesify extension by yes.dev. Spotify Ad Blocker, Unlocked Mini Player, and In-Page Glass Interface.">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-    <link rel="stylesheet" href="/assets/site.css">
-
-    <style>
-        .logo-wrap img { border-radius: 50%; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- This page lives on yesdev.net now. The rest of the address (?... and #...) comes along. -->
+    <script>location.replace("https://yesdev.net/yield/" + location.search + location.hash);</script>
+    <noscript><meta http-equiv="refresh" content="0;url=https://yesdev.net/yield/"></noscript>
+    <link rel="canonical" href="https://yesdev.net/yield/">
+    <title>Yield - All Your Music in One Small App</title>
+    <link rel="alternate" type="application/json+oembed" href="https://yesdev.net/yield/oembed.json" title="Yield">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Yield - All Your Music in One Small App">
+    <meta name="twitter:description" content="A music player for Windows, Linux, Android and iPhone by YesDev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yesdev.net/yield/">
+    <meta property="og:site_name" content="Yield">
+    <meta property="og:title" content="Yield - All Your Music in One Small App">
+    <meta property="og:description" content="A music player for Windows, Linux, Android and iPhone by YesDev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="description" content="A music player for Windows, Linux, Android and iPhone by YesDev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="theme-color" content="#090909">
+    <style>html { background: #090909; color-scheme: dark; } a { display: block; padding: 24px; color: #f6f6f6; font: 17px/1.5 system-ui, sans-serif; }</style>
 </head>
-
-<body>
-
-    <div class="bg" aria-hidden="true">
-        <canvas class="bg-dots" data-variant="page"></canvas>
-    </div>
-
-    <div id="custom-scrollbar" aria-hidden="true">
-        <div id="custom-scrollbar-thumb"></div>
-    </div>
-
-    <header class="topbar">
-        <div class="wrap">
-            <a class="back" href="/">
-                <svg class="icon icon-stroke" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-                YesHub
-            </a>
-            <a class="wordmark" href="/"><img src="/assets/YesHub.png" alt="">YesHub</a>
-        </div>
-    </header>
-
-    <main class="product">
-        <div class="wrap-narrow">
-
-            <!-- Hero -->
-            <section class="panel product-hero has-banner reveal" style="--i:0">
-
-                <div class="product-banner"><img src="/assets/Yesify-Ext-Banner.png" alt=""></div>
-
-                <div class="logo-wrap">
-                    <img src="./Yesify.png" alt="Yesify">
-                </div>
-
-                <h1 class="product-title">Yesify</h1>
-                <p class="product-sub">Spotify ad blocker &amp; unlocked mini player for Chromium browsers.</p>
-
-                <div class="product-actions">
-                    <a class="btn btn-primary" id="downloadBtn" href="./yesify.zip" download="yesify.zip">
-                        <svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
-                        Download ZIP
-                    </a>
-                    <a class="btn btn-ghost" href="#install">
-                        How to install
-                    </a>
-                </div>
-
-                <div class="product-meta">
-                    <span class="chip dl-chip" id="dlChip" hidden>
-                        <svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
-                        <strong id="dlCount">-</strong> downloads
-                    </span>
-                    <span class="chip">yesify.zip &middot; v2.1.0</span>
-                    <span class="chip">Chrome, Edge, Brave</span>
-                </div>
-
-            </section>
-
-            <!-- Features -->
-            <section class="section reveal" style="--i:1">
-                <h2 class="section-title">Features</h2>
-                <div class="features">
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5ZM22 9l-6 6M16 9l6 6"/></svg></div>
-                        <div>
-                            <div class="feature-title">Silent Ad Blocker</div>
-                            <div class="feature-desc">Mutes and skips audio and banner ads automatically.</div>
-                        </div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
-                        <div>
-                            <div class="feature-title">Unlocked Mini Player</div>
-                            <div class="feature-desc">Freely resizable below 300px with no paywall.</div>
-                        </div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></div>
-                        <div>
-                            <div class="feature-title">Ultra Lightweight (&lt;300MB)</div>
-                            <div class="feature-desc">Virtualizes DOM lists, strips video decoders &amp; mesh.</div>
-                        </div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3v4ZM3 19a2 2 0 0 0 2 2h1v-6H3v4Z"/></svg></div>
-                        <div>
-                            <div class="feature-title">Sound-Only Unfocused</div>
-                            <div class="feature-desc">Freezes 100% of DOM &amp; GPU loops when blurred (0% GPU).</div>
-                        </div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg></div>
-                        <div>
-                            <div class="feature-title">Game Mode Stay-On-Top</div>
-                            <div class="feature-desc">DirectComposition overlay staying over Minecraft.</div>
-                        </div>
-                    </div>
-                    <div class="feature">
-                        <div class="feature-icon"><svg class="icon icon-stroke" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 10l-5 3.9L16.5 20 12 16.6 7.5 20 9 13.9 4 10l6.1-1.2L12 3Z"/></svg></div>
-                        <div>
-                            <div class="feature-title">In-Page Glass UI</div>
-                            <div class="feature-desc">Press <code>Alt+S</code> for modern frosted glass controls.</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Install guide -->
-            <section class="section reveal" style="--i:2" id="install">
-                <h2 class="section-title">Quick installation</h2>
-                <ol class="panel steps">
-                    <li><span>Extract <code>yesify.zip</code> to any folder on your PC.</span></li>
-                    <li><span>Go to <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</span></li>
-                    <li><span>Click <b>Load unpacked</b> and select the extracted folder.</span></li>
-                </ol>
-            </section>
-
-        </div>
-    </main>
-
-    <footer class="footer">
-        <div class="wrap">
-            <span>&copy; <span id="year">2026</span> yes.dev</span>
-            <nav class="footer-links">
-                <a href="https://discord.gg/P2DFbPX3Qh" target="_blank" rel="noopener noreferrer">Discord</a>
-                <a href="https://github.com/yesd3v" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="/">YesHub</a>
-            </nav>
-        </div>
-    </footer>
-
-    <script src="/assets/dots.js"></script>
-    <script src="/assets/site.js"></script>
-    <script>
-        loadDownloadCount(
-            "https://api.github.com/repos/YesD3v/yesify/releases",
-            name => name.includes("yesify")
-        );
-    </script>
-
-</body>
+<body><a href="https://yesdev.net/yield/">yesdev.net/yield</a></body>
 </html>

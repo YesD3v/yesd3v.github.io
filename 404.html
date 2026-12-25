@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Everything here lives on yesdev.net now, at the same address. Only the pages inside Oxy (/Oxy/plan and so on) still
+         go to the Oxy server, further down: they don't exist on yesdev.net. -->
+    <script>
+        (function () {
+            var path = location.pathname, first = path.split("/")[1].toLowerCase();
+            if (first === "oxy" && !/^\/oxy(\/(index\.html)?)?$/i.test(path)) return;
+            var page = { yield: "yield", yesify: "yield", "yesify-desktop": "yield", oxy: "oxy", yex: "yex", yesclient: "yesclient", ezcheats: "ezcheats" }[first];
+            document.documentElement.style.display = "none";
+            location.replace("https://yesdev.net" + (page ? "/" + page + "/" : path) + location.search + location.hash);
+        })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#2B2B2B">
@@ -153,7 +164,7 @@
         <div class="lost-msg">
             <h1>This page doesn't exist</h1>
             <p>The address may be mistyped, or the page has moved.</p>
-            <div class="row"><a class="btn" href="https://yesd3v.github.io/">Go to YesHub</a></div>
+            <div class="row"><a class="btn" href="https://yesdev.net/">Go to YesDev</a></div>
         </div>
 
         <div class="down-msg" role="status" aria-live="polite">
