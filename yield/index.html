@@ -20,15 +20,15 @@
 
     <meta name="twitter:card"        content="summary_large_image">
     <meta name="twitter:title"       content="Yield - All Your Music in One Small App">
-    <meta name="twitter:description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="twitter:description" content="A music player for Windows, Linux, Android and iPhone by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
     <meta property="og:type"        content="website">
     <meta property="og:url"         content="https://yesd3v.github.io/yield/">
     <meta property="og:site_name"   content="Yield">
     <meta property="og:title"       content="Yield - All Your Music in One Small App">
-    <meta property="og:description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta property="og:description" content="A music player for Windows, Linux, Android and iPhone by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
-    <meta name="description" content="A music player for Windows, Linux and Android by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
+    <meta name="description" content="A music player for Windows, Linux, Android and iPhone by yes.dev. Everything on YouTube Music, and your playlists from Spotify, Apple Music, Amazon Music and more. No account, no ads, unlimited skips.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,22 +284,28 @@
         .stage:hover .glare { opacity: 1; }
         .minis-front { position: absolute; right: -3%; bottom: 13.5%; width: 30%; transform: translateZ(90px); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity .25s; }
         /* taken out of the picture: over the whole page, wherever it was left */
-        /* Android: phones in the same place. One in front, the others around it (see the script). */
+        /* Android and iPhone: phones in the same place. One in front, the others around it (see the script). */
         .screen { transition: opacity .4s, transform .7s var(--ease), visibility 0s; }
-        .stage[data-os="android"] { aspect-ratio: auto; height: clamp(460px, min(62.5vw, 82vh), 737px); }
-        .stage[data-os="android"] > .screen, .stage[data-os="android"] > .minis-front { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, transform .6s var(--ease), visibility 0s .6s; }
-        .stage[data-os="android"] > .screen { transform: translateZ(-240px) scale(.94); }
+        .stage:is([data-os="android"], [data-os="ios"]) { aspect-ratio: auto; height: clamp(460px, min(62.5vw, 82vh), 737px); }
+        .stage:is([data-os="android"], [data-os="ios"]) > :is(.screen, .minis-front) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s, transform .6s var(--ease), visibility 0s .6s; }
+        .stage:is([data-os="android"], [data-os="ios"]) > .screen { transform: translateZ(-240px) scale(.94); }
         .phones { position: absolute; inset: 0; transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
         .phones.held { cursor: grabbing; }
         .phone {
             position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 720 / 1473; border-radius: 8.4% / 4.1%; overflow: hidden; background: #111113; visibility: hidden; will-change: transform, opacity;
             box-shadow: 0 0 0 clamp(4px, .5vw, 6px) #0a0a0c, 0 0 0 calc(clamp(4px, .5vw, 6px) + 1px) rgba(255, 255, 255, .2), 0 60px 110px -40px rgba(0, 0, 0, .9);
         }
+        /* An iPhone: the corners of its screen are a good deal rounder, and there's a thin edge of metal around the black one */
+        .phones[data-os="ios"] .phone {
+            aspect-ratio: 1206 / 2622; border-radius: 15.6% / 7.18%; background: #000;
+            box-shadow: 0 0 0 clamp(4px, .52vw, 6px) #050506, 0 0 0 calc(clamp(4px, .52vw, 6px) + 1px) #1d1d20, 0 0 0 calc(clamp(4px, .52vw, 6px) + 3px) #6f6f76, 0 0 0 calc(clamp(4px, .52vw, 6px) + 3.6px) rgba(255, 255, 255, .34), 0 60px 110px -40px rgba(0, 0, 0, .9);
+        }
         .phone img { width: 100%; height: 100%; opacity: 0; transition: opacity .55s; pointer-events: none; }
         .phone img.in { opacity: 1; }
         .phone i { position: absolute; inset: 0; background: #060607; opacity: 0; }
-        /* What's only true of the app for computers, or of the one for phones */
-        :root:not([data-on="phone"]) [data-for="phone"], :root[data-on="phone"] [data-for="pc"] { display: none !important; }
+        /* What's only true of the app for computers, of the ones for phones, or of one of those */
+        :root:not([data-on="phone"]) [data-for="phone"], :root[data-on="phone"] [data-for="pc"],
+        :root:not([data-os="android"]) [data-for="android"], :root:not([data-os="ios"]) [data-for="ios"] { display: none !important; }
         .minis-front.loose { position: fixed; right: auto; bottom: auto; z-index: 60; transform: none; transition: transform .45s var(--ease), opacity .25s; }
         .minis-front.loose.back-in { transition: transform .45s var(--ease), opacity .25s, left .5s var(--ease), top .5s var(--ease); }
         .minis-front.leaving { opacity: 0; pointer-events: none; }
@@ -372,7 +378,7 @@
         .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
         .facts div { padding: 24px 28px; }
         .facts div + div { border-left: 1px solid var(--border); }
-        .facts[data-for="phone"] { margin-top: 44px; }
+        .facts:is([data-for="android"], [data-for="ios"]) { margin-top: 44px; }
         .facts b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
         .facts span { font-size: 13.5px; color: var(--subtle); }
 
@@ -526,11 +532,11 @@
                             <button type="button" role="menuitemradio" data-kind="appimage" aria-checked="false"><svg class="icon"><use href="#i-linux"/></svg><span>Linux<small>Any distribution, 64-bit</small></span><kbd>.AppImage</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="deb" aria-checked="false"><svg class="icon"><use href="#i-debian"/></svg><span>Debian and Ubuntu<small>Installs with your other apps</small></span><kbd>.deb</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="apk" aria-checked="false"><svg class="icon"><use href="#i-android"/></svg><span>Android<small>Phones and tablets, 8.0 and newer</small></span><kbd>.apk</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
+                            <button type="button" role="menuitemradio" data-kind="ipa" aria-checked="false"><svg class="icon"><use href="#i-apple"/></svg><span>iPhone<small>iOS 26 and newer</small></span><kbd>.ipa</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <hr>
                             <h4>Coming soon</h4>
                             <button type="button" role="menuitem" class="later" disabled><svg class="icon"><use href="#i-laptop"/></svg><span>macOS<small>Apple silicon</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-desktop"/></svg><span>macOS<small>Intel</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
-                            <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone"/></svg><span>iOS<small>iPhone and iPad</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <hr>
                             <a class="all" role="menuitem" data-link="/releases" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
                         </div>
@@ -613,7 +619,8 @@
                     <div class="mid">
                         <h2>Light enough to forget about</h2>
                         <p data-for="pc">Yield draws its own window with your graphics card instead of carrying a browser around. Close the window and it puts almost everything away.</p>
-                        <p data-for="phone">Yield is written in Kotlin and draws itself instead of carrying a browser around. It opens in about 0.2 seconds, and a song starts within 0.6 seconds of your tap.</p>
+                        <p data-for="android">Yield is written in Kotlin and draws itself instead of carrying a browser around. It opens in about 0.2 seconds, and a song starts within 0.6 seconds of your tap.</p>
+                        <p data-for="ios">Yield is written in Swift, with the iPhone's own Liquid Glass, instead of carrying a browser around. An engine of its own plays your songs, one into the next without a gap.</p>
                     </div>
                     <div class="meters" id="meters" data-for="pc">
                         <div class="meter" data-mb="14"><div><b>Playing</b><small>with the window open</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>14</span><small>MB</small></div></div>
@@ -621,10 +628,15 @@
                         <div class="meter" data-mb="4"><div><b>Playing</b><small>with the window closed</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>4</span><small>MB</small></div></div>
                         <div class="meter" data-mb="4"><div><b>Paused</b><small>with the window closed</small></div><canvas aria-hidden="true"></canvas><div class="num"><span>4</span><small>MB</small></div></div>
                     </div>
-                    <div class="facts" data-for="phone">
+                    <div class="facts" data-for="android">
                         <div><b>One small file</b><span>3 MB, that's the whole app</span></div>
                         <div><b>No web view</b><span>Written in Kotlin, drawn natively</span></div>
                         <div><b>No tracking</b><span>What you play stays on your phone</span></div>
+                    </div>
+                    <div class="facts" data-for="ios">
+                        <div><b>One small file</b><span>6 MB, that's the whole app</span></div>
+                        <div><b>No web view</b><span>Written in Swift, drawn natively</span></div>
+                        <div><b>No tracking</b><span>What you play stays on your iPhone</span></div>
                     </div>
                     <div class="facts" data-for="pc">
                         <div><b>One file</b><span>9 MB, and nothing to install</span></div>
@@ -632,7 +644,7 @@
                         <div><b>No tracking</b><span>What you play stays on your PC</span></div>
                     </div>
                 </div>
-                <p class="fine reveal" data-for="phone">Measured on a Pixel 6 over Wi-Fi, with version 2026.12.24. Yours depends on your phone and your connection.</p>
+                <p class="fine reveal" data-for="android">Measured on a Pixel 6 over Wi-Fi, with version 2026.12.24. Yours depends on your phone and your connection.</p>
                 <p class="fine reveal" data-for="pc">Memory as Windows' Task Manager counts it, measured on one PC with a 1440 × 900 window. Yours depends on your screen and what's open.</p>
             </section>
 
@@ -656,7 +668,8 @@
                 <div class="block-head reveal"><h2>And the rest of it</h2></div>
                 <div class="bento">
                     <div class="tile two reveal" id="queue"><div class="show"></div><h3>A queue you can drag</h3><p>Put songs in the order you like. When it runs out, songs like yours line up by themselves.</p></div>
-                    <div class="tile two reveal" style="--i:1" data-for="phone"><div class="show"><div class="presence" style="align-items:center"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><b style="margin-top:0">Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div><div class="ctl"><svg class="icon"><use href="#i-prev"/></svg><svg class="icon"><use href="#i-pause"/></svg><svg class="icon"><use href="#i-next"/></svg></div></div></div><h3>On your lock screen</h3><p>The song, its cover and the buttons, without unlocking. The ones on your headphones work too.</p></div>
+                    <div class="tile two reveal" style="--i:1" data-for="android"><div class="show"><div class="presence" style="align-items:center"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><b style="margin-top:0">Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div><div class="ctl"><svg class="icon"><use href="#i-prev"/></svg><svg class="icon"><use href="#i-pause"/></svg><svg class="icon"><use href="#i-next"/></svg></div></div></div><h3>On your lock screen</h3><p>The song, its cover and the buttons, without unlocking. The ones on your headphones work too.</p></div>
+                    <div class="tile two reveal" style="--i:1" data-for="ios"><div class="show"><div class="presence" style="align-items:center"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><b style="margin-top:0">Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div><div class="ctl"><svg class="icon"><use href="#i-prev"/></svg><svg class="icon"><use href="#i-pause"/></svg><svg class="icon"><use href="#i-next"/></svg></div></div></div><h3>A widget, and your lock screen</h3><p>The song, its cover, how far it is, and the keys, without opening Yield. The ones on your headphones work too.</p></div>
                     <div class="tile two reveal" style="--i:1" data-for="pc"><div class="show"><div class="presence"><div class="pic"><img src="/assets/yield-preview/s-empire.webp?v=4" alt=""><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""></div><div style="flex:1;min-width:0"><small>Listening to Yield</small><b>Empire State Of Mind</b><span>JAY-Z, Alicia Keys</span><div class="go"><i></i></div></div></div></div><h3>Shows up on Discord</h3><p>The song, its cover and the artist on your profile, if you want.</p></div>
                     <div class="tile two reveal"><div class="show"><div class="covers5"><img src="/assets/yield-preview/c1.webp?v=4" alt=""><img src="/assets/yield-preview/c2.webp?v=4" alt=""><img src="/assets/yield-preview/c3.webp?v=4" alt=""><img src="/assets/yield-preview/c4.webp?v=4" alt=""><img src="/assets/yield-preview/c5.webp?v=4" alt=""><img src="/assets/yield-preview/c1.webp?v=4" alt=""><img src="/assets/yield-preview/c2.webp?v=4" alt=""><img src="/assets/yield-preview/c3.webp?v=4" alt=""><img src="/assets/yield-preview/c4.webp?v=4" alt=""><img src="/assets/yield-preview/c5.webp?v=4" alt=""></div></div><h3>Covers for your playlists</h3><p>Pick one of Yield's, in any color and with the name on it, or use your own picture.</p></div>
                     <div class="tile reveal" style="--i:1"><div class="show"><canvas id="eq" style="width:100%;height:100%"></canvas></div><h3>Your sound</h3><p>Equalizer, reverb, speed and pitch, even for a single song.</p></div>
@@ -664,16 +677,16 @@
                     <div class="tile reveal" style="--i:2" data-for="pc"><div class="show"><div class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>→</kbd></div></div><h3>Shortcuts anywhere</h3><p>Also while a game is in front. Media keys work too.</p></div>
                     <div class="tile reveal"><div class="show"><div class="you"><strong data-count="184">184</strong><span>hours listened</span><div class="heads"><img src="/assets/yield-preview/a-jayz.webp?v=4" alt=""><img src="/assets/yield-preview/a-weeknd.webp?v=4" alt=""><img src="/assets/yield-preview/a-dua.webp?v=4" alt=""><img src="/assets/yield-preview/a-sza.webp?v=4" alt=""><img src="/assets/yield-preview/a-tame.webp?v=4" alt=""></div></div></div><h3>What you play</h3><p>Top artists, songs and styles, counted on your <span class="swap" data-say="place">PC</span>.</p></div>
                     <div class="tile reveal" style="--i:1"><div class="show"><div class="ring"><svg viewBox="0 0 116 116"><circle class="t" cx="58" cy="58" r="50"/><circle class="f" cx="58" cy="58" r="50"/></svg><svg class="icon" style="transform:none;stroke-width:1.7"><use href="#i-down"/></svg></div></div><h3>Works offline</h3><p>Download songs, albums and whole playlists.</p></div>
-                    <div class="tile two reveal" style="--i:2"><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="phone"><img src="/assets/yield-preview/android/home-halftone.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/android/home-glass.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="pc"><img src="/assets/yield-preview/w2-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/w1-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><h3>Two looks, any color</h3><p>Halftone or Liquid glass, dark or light, in the colors of whatever's playing. In six languages.</p></div>
+                    <div class="tile two reveal" style="--i:2"><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="android"><img src="/assets/yield-preview/android/home-halftone.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/android/home-glass.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="ios"><img src="/assets/yield-preview/iphone/home-halftone.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 9%;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/iphone/home-glass.webp?v=4" style="flex:1;min-width:0;height:138px;object-fit:cover;object-position:0 9%;border-radius:14px" alt="" loading="lazy"></div><div class="show" style="display:flex;gap:14px;padding:24px 24px 0" data-for="pc"><img src="/assets/yield-preview/w2-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"><img src="/assets/yield-preview/w1-small.webp?v=4" style="flex:1;min-width:0;height:152px;object-fit:cover;object-position:0 0;border-radius:14px" alt="" loading="lazy"></div><h3>Two looks, any color</h3><p>Halftone or Liquid glass, dark or light, in the colors of whatever's playing. In six languages.</p></div>
                 </div>
             </section>
 
             <!-- Quick start -->
             <section class="block" id="start" style="scroll-margin-top:84px">
-                <div class="block-head reveal"><h2>Up and running in a minute</h2></div>
+                <div class="block-head reveal"><h2>Up and running in <span class="swap" data-say="soon">a minute</span></h2></div>
                 <div class="steps">
                     <div class="panel step reveal" style="--i:0"><b>Download</b><span class="swap" data-say="step1">Get <code>Yield.exe</code>. It's one file, with nothing to install.</span></div>
-                    <div class="panel step reveal" style="--i:1"><b>Open it</b><span class="swap" data-say="step2">If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>. It asks because the file isn't code-signed.</span></div>
+                    <div class="panel step reveal" style="--i:1"><b class="swap" data-say="do2">Open it</b><span class="swap" data-say="step2">If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>. It asks because the file isn't code-signed.</span></div>
                     <div class="panel step reveal" style="--i:2"><b>Play something</b><span class="swap" data-say="step3">A short tour shows you around. At the end you can bring your first playlist.</span></div>
                 </div>
             </section>
@@ -691,11 +704,11 @@
                             <button type="button" role="menuitemradio" data-kind="appimage" aria-checked="false"><svg class="icon"><use href="#i-linux"/></svg><span>Linux<small>Any distribution, 64-bit</small></span><kbd>.AppImage</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="deb" aria-checked="false"><svg class="icon"><use href="#i-debian"/></svg><span>Debian and Ubuntu<small>Installs with your other apps</small></span><kbd>.deb</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <button type="button" role="menuitemradio" data-kind="apk" aria-checked="false"><svg class="icon"><use href="#i-android"/></svg><span>Android<small>Phones and tablets, 8.0 and newer</small></span><kbd>.apk</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
+                            <button type="button" role="menuitemradio" data-kind="ipa" aria-checked="false"><svg class="icon"><use href="#i-apple"/></svg><span>iPhone<small>iOS 26 and newer</small></span><kbd>.ipa</kbd><svg class="icon tick"><use href="#i-check"/></svg></button>
                             <hr>
                             <h4>Coming soon</h4>
                             <button type="button" role="menuitem" class="later" disabled><svg class="icon"><use href="#i-laptop"/></svg><span>macOS<small>Apple silicon</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-desktop"/></svg><span>macOS<small>Intel</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
-                            <button type="button" role="menuitem" disabled><svg class="icon"><use href="#i-phone"/></svg><span>iOS<small>iPhone and iPad</small></span><svg class="icon"><use href="#i-apple"/></svg></button>
                             <hr>
                             <a class="all" role="menuitem" data-link="/releases" href="https://github.com/YesD3v/Yield/releases" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-out"/></svg>All releases</a>
                         </div>
@@ -744,21 +757,25 @@
             var scenes = [];
 
             // ── Which system: the button, the texts and the preview follow what's picked ───────────────
-            var home = "https://github.com/YesD3v/", TOUR = "A short tour shows you around. At the end you can bring your first playlist.";
+            var home = "https://github.com/YesD3v/", OPEN = "Open it", SOON = "a minute", TOUR = "A short tour shows you around. At the end you can bring your first playlist.";
             var kinds = {
-                windows: { os: "windows", icon: "#i-windows", file: "Yield.exe", label: "Download for Windows", needs: "Windows 10 / 11, 64-bit", size: "9 MB", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>%APPDATA%\\Yield</code>.",
+                windows: { os: "windows", do2: OPEN, soon: SOON, icon: "#i-windows", file: "Yield.exe", label: "Download for Windows", needs: "Windows 10 / 11, 64-bit", size: "9 MB", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>%APPDATA%\\Yield</code>.",
                     step1: "Get <code>Yield.exe</code>. It's one file, with nothing to install.",
                     step2: "If SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>. It asks because the file isn't code-signed." },
-                appimage: { os: "linux", icon: "#i-linux", file: "Yield.AppImage", label: "Download for Linux", needs: "64-bit Linux", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
+                appimage: { os: "linux", do2: OPEN, soon: SOON, icon: "#i-linux", file: "Yield.AppImage", label: "Download for Linux", needs: "64-bit Linux", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
                     step1: "Get <code>Yield.AppImage</code>. It runs on any 64-bit distribution from 2022 on.",
                     step2: "Allow it to run in the file's properties, or with <code>chmod +x Yield.AppImage</code>, and open it." },
-                deb: { os: "linux", icon: "#i-debian", file: "yield.deb", label: "Download for Ubuntu", needs: "Ubuntu 22.04, Debian 12 or newer", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
+                deb: { os: "linux", do2: OPEN, soon: SOON, icon: "#i-debian", file: "yield.deb", label: "Download for Ubuntu", needs: "Ubuntu 22.04, Debian 12 or newer", size: "One file", repo: "Yield", place: "PC", step3: TOUR, stays: "Your library stays on your PC in <code>~/.local/share/Yield</code>.",
                     step1: "Get <code>yield.deb</code>, for Debian, Ubuntu and what's built on them.",
                     step2: "Open it with your software center, or run <code>sudo apt install ./yield.deb</code>. Yield is then with your other apps." },
-                apk: { os: "android", icon: "#i-android", file: "Yield.apk", label: "Download for Android", needs: "Android 8.0 or newer", size: "3 MB", repo: "yield-android", place: "phone", stays: "Your library stays on your phone.",
+                apk: { os: "android", do2: OPEN, soon: SOON, icon: "#i-android", file: "Yield.apk", label: "Download for Android", needs: "Android 8.0 or newer", size: "3 MB", repo: "yield-android", place: "phone", stays: "Your library stays on your phone.",
                     step1: "Get <code>Yield.apk</code> on your phone. It's one small file.",
                     step2: "Android asks once whether your browser may install apps. Allow it, then tap <b>Install</b>. Updates come in through the app from then on.",
-                    step3: "Search for a song, or paste the link of a playlist from another app into the search." }
+                    step3: "Search for a song, or paste the link of a playlist from another app into the search." },
+                ipa: { os: "ios", do2: "Put it on your iPhone", soon: "a few minutes", icon: "#i-apple", file: "Yield.ipa", label: "Download for iPhone", needs: "iPhone with iOS 26 or newer", size: "6 MB", repo: "yield-ios", place: "iPhone", stays: "Your library stays on your iPhone.",
+                    step1: "Get <code>Yield.ipa</code> on a computer, and <a href=\"https://iloader.app\" target=\"_blank\" rel=\"noopener noreferrer\">iLoader</a>, a free tool that puts apps on iPhones.",
+                    step2: "Plug it in, sign in to iLoader with your Apple ID, pick <b>Import IPA</b> and choose the file. The first time, your iPhone asks you to trust that Apple ID in Settings, under <b>VPN &amp; Device Management</b>, and to switch on <b>Developer Mode</b>.",
+                    step3: "Search for a song, or paste the link of a playlist into the search. With a free Apple ID, repeat step 2 every 7 days. Your library stays." }
             };
             var kind = "windows", dls = $$(".dl");
             function say(what) {
@@ -782,7 +799,7 @@
                     $$("[data-kind]", dl).forEach(function (b) { b.setAttribute("aria-checked", String(b.dataset.kind === k)); });
                 });
                 $$("[data-link]").forEach(function (a) { a.href = home + what.repo + a.dataset.link; });
-                root.dataset.on = what.os === "android" ? "phone" : "pc";
+                root.dataset.on = sets[what.os] ? "phone" : "pc"; root.dataset.os = what.os;
                 say(what);
                 if (!quiet) shows(what.os);
             }
@@ -810,7 +827,7 @@
 
             // How often it was downloaded, and which builds the newest version has. One that isn't out yet waits with the ones that are coming.
             var total = 0;
-            ["Yield", "yield-android"].forEach(function (repo) {
+            ["Yield", "yield-android", "yield-ios"].forEach(function (repo) {
                 var its = Object.keys(kinds).filter(function (k) { return kinds[k].repo === repo; });
                 fetch("https://api.github.com/repos/YesD3v/" + repo + "/releases?per_page=100", { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (all) {
                     var files = its.map(function (k) { return kinds[k].file; });
@@ -885,11 +902,11 @@
                 timer = phones.on ? setTimeout(phones.next, STAY) : setTimeout(function () { show((current + 1) % shots.length); }, HOLD);
             }
 
-            // ── Android: phones in the same place. One in front, the others around it; waiting, a swipe or a tap on one moves them on ─────
+            // ── Android and iPhone: phones in the same place. One in front, the others around it; waiting, a swipe or a tap on one moves them on ─────
             var STAY = 3900;
             var GLASS = { accent: "#f3b0e6", wave: ["#c13a9d", "#6b2a8c", "#f7a35c", "#3a1140"] }, HALF = { accent: "#efece2", wave: ["#8a8674", "#4b493f", "#d8352f", "#26251f"] },
                 LIGHT = { accent: "#f9cdf0", wave: ["#d889cb", "#8d569e", "#f7b98a", "#4a2850"] }, NIGHT = { accent: "#c8b8ff", wave: ["#6f4fe6", "#392691", "#e06ad0", "#161044"] },
-                AMBER = { accent: "#ffc195", wave: ["#b8652b", "#5f3012", "#e7825b", "#2c1609"] }, MINT = { accent: "#a5eadd", wave: ["#239c90", "#1d4d5b", "#e0a53a", "#0e272b"] };
+                SKY = { accent: "#a9d4ff", wave: ["#2f6fe0", "#17348c", "#2bb29a", "#0a1440"] }, AMBER = { accent: "#ffc195", wave: ["#b8652b", "#5f3012", "#e7825b", "#2c1609"] }, MINT = { accent: "#a5eadd", wave: ["#239c90", "#1d4d5b", "#e0a53a", "#0e272b"] };
             var rows = [
                 { name: "Home", accent: GLASS.accent, pics: [
                     ["home-glass", "Liquid glass takes the colors of the cover that's playing"],
@@ -923,28 +940,72 @@
                 { name: "You", accent: GLASS.accent, pics: [
                     ["you-glass", "Your top artists, songs and hours"]] }
             ];
+            var rowsIphone = [
+                { name: "Home", accent: GLASS.accent, pics: [
+                    ["home-glass", "Liquid glass takes the colors of the cover that's playing"],
+                    ["player-glass", "Buttons of real glass that turn into each other"],
+                    ["lyrics-glass", "Lyrics word by word. Tap a line to jump there"],
+                    ["queue-glass", "Drag what's next into the order you like"]] },
+                { name: "Widget", accent: SKY.accent, pics: [
+                    ["widget", "A widget with the song, how far it is, and its keys", SKY]] },
+                { name: "Halftone", accent: HALF.accent, pics: [
+                    ["home-halftone", "Halftone: near black, with your mixes as dots", HALF],
+                    ["home-halftone-2", "Mixes around the artists you play most", HALF],
+                    ["player-halftone", "The player in Halftone: flat, dark and quiet", HALF],
+                    ["lyrics-halftone", "The line that's sung is sharp, the others wait out of focus", GLASS],
+                    ["queue-halftone", "When the queue runs out, songs like yours go on", HALF],
+                    ["settings-looks", "Pick a look and a color, or let the cover decide", HALF]] },
+                { name: "Search", accent: MINT.accent, pics: [
+                    ["search-halftone", "Search, with a card for every genre and mood", MINT],
+                    ["explore-halftone", "Explore: a new album for you, and what's hot right now", HALF],
+                    ["artist-halftone", "Artists, with their top songs and every album", HALF]] },
+                { name: "Library", accent: NIGHT.accent, pics: [
+                    ["library-halftone", "The Library, with your pinned playlists on top", HALF],
+                    ["playlist-halftone", "Playlists without a picture get a cover of their own", NIGHT],
+                    ["playlist-glass", "One tap, and a whole playlist plays offline", NIGHT],
+                    ["library-glass", "Everything you've saved, in the look you like", GLASS],
+                    ["library-glass-light", "Dark or light", LIGHT]] },
+                { name: "Explore", accent: AMBER.accent, pics: [
+                    ["explore-glass", "New music every time you look", GLASS],
+                    ["artist-glass", "Play an artist, shuffle them, or start their mix", AMBER]] },
+                { name: "Sound", accent: GLASS.accent, pics: [
+                    ["menu-glass", "Hold a song down for everything you can do with it"],
+                    ["sound-glass", "Speed, pitch and reverb, even for a single song"],
+                    ["equalizer-glass", "An equalizer, with curves that are ready to use"]] },
+                { name: "You", accent: GLASS.accent, pics: [
+                    ["you-glass", "Your top artists, songs and hours"]] }
+            ];
+            // The phones there are: their pictures, and how wide one is for its height.
+            var sets = {
+                android: { rows: rows, from: "/assets/yield-preview/android/", name: "Yield for Android. ", w: 720, h: 1473 },
+                ios: { rows: rowsIphone, from: "/assets/yield-preview/iphone/", name: "Yield for iPhone. ", w: 720, h: 1565 }
+            };
             var phones = (function () {
-                var box = $("#phones"), pics = [], first = [], els = [], my = { on: false };
-                rows.forEach(function (r, n) { first.push(pics.length); r.pics.forEach(function (p, k) { pics.push({ file: p[0], caption: p[1], look: p[2] || GLASS, row: n, from: k / r.pics.length, to: (k + 1) / r.pics.length }); }); });
-                var N = pics.length, at = 0, to = 0, speed = 0, fan = 0, pace = 0, wait = 0, grip = null, thrown = false, told = -1, drawn = "";
+                var box = $("#phones"), set = null, pics = [], first = [], els = [], my = { on: false };
+                var N = 0, at = 0, to = 0, speed = 0, fan = 0, pace = 0, wait = 0, grip = null, thrown = false, told = -1, drawn = "";
                 function round(i) { return ((Math.round(i) % N) + N) % N; }
                 /** How far one is from the front, the short way round. */
                 function away(i) { var d = ((i - at) % N + N) % N; return d > N / 2 ? d - N : d; }
-                function build() {
-                    if (els.length) return;
+                /** Another kind of phone: its pictures instead of the ones there are, from the first one on. */
+                function build(os) {
+                    if (set === sets[os]) return;
+                    set = sets[os]; pics = []; first = []; els = []; at = to = speed = 0; told = -1; grip = null;
+                    box.textContent = ""; box.dataset.os = os;
+                    set.rows.forEach(function (r, n) { first.push(pics.length); r.pics.forEach(function (p, k) { pics.push({ file: p[0], caption: p[1], look: p[2] || GLASS, row: n, from: k / r.pics.length, to: (k + 1) / r.pics.length }); }); });
+                    N = pics.length;
                     pics.forEach(function (p, i) {
                         var d = document.createElement("div"), im = document.createElement("img");
-                        d.className = "phone"; im.alt = "Yield for Android. " + p.caption; im.width = 720; im.height = 1473; im.decoding = "async"; im.draggable = false;
+                        d.className = "phone"; im.alt = set.name + p.caption; im.width = set.w; im.height = set.h; im.decoding = "async"; im.draggable = false;
                         d.appendChild(im); d.appendChild(document.createElement("i"));
                         d.addEventListener("click", function () { if (!thrown) go(i); });
                         box.appendChild(d); els.push(d);
                     });
                 }
-                // Only what's about to be seen is fetched, and nothing at all before Android is picked.
+                // Only what's about to be seen is fetched, and nothing at all before a phone is picked.
                 function load(i) {
                     var im = els[i].firstChild; if (im.src) return;
                     im.addEventListener("load", function () { im.classList.add("in"); }, { once: true });
-                    im.src = "/assets/yield-preview/android/" + pics[i].file + ".webp?v=4";
+                    im.src = set.from + pics[i].file + ".webp?v=4";
                 }
                 function tell(i) {
                     var p = pics[told = round(i)];
@@ -952,7 +1013,7 @@
                 }
                 function go(i) { var d = ((i - to) % N + N) % N; to = Math.round(to + (d > N / 2 ? d - N : d)); tell(to); schedule(); }
                 function lay() {
-                    var W = box.clientWidth, H = box.clientHeight, P = H * 720 / 1473, now = [at.toFixed(4), fan.toFixed(4), W, H].join();
+                    var W = box.clientWidth, H = box.clientHeight, P = H * set.w / set.h, now = [at.toFixed(4), fan.toFixed(4), W, H].join();
                     if (now === drawn) return;
                     drawn = now;
                     // How many fit next to the one in front.
@@ -980,11 +1041,11 @@
                     lay();
                 };
                 my.next = function () { go(to + 1); };
-                my.open = function () { build(); box.hidden = false; my.on = true; fan = pace = 0; wait = .9; drawn = ""; at = to = Math.round(to); lay(); tabs(rows, function (n) { go(first[n]); }); tell(to); schedule(); };
+                my.open = function (os) { build(os); box.hidden = false; my.on = true; fan = pace = 0; wait = .9; drawn = ""; at = to = Math.round(to); lay(); tabs(set.rows, function (n) { go(first[n]); }); tell(to); schedule(); };
                 my.close = function () { box.hidden = true; my.on = false; grip = null; };
 
                 // A finger or the mouse moves them along.
-                function unit() { return box.clientHeight * 720 / 1473 * .9; }
+                function unit() { return box.clientHeight * set.w / set.h * .9; }
                 box.addEventListener("pointerdown", function (e) { if (!e.button) grip = { id: e.pointerId, x: e.clientX, at: at, last: e.clientX, time: performance.now(), v: 0, moved: false }; });
                 window.addEventListener("pointermove", function (e) {
                     if (!grip || e.pointerId !== grip.id) return;
@@ -1013,8 +1074,8 @@
             // Another system: its own pictures. The place they're in takes its new height softly.
             var miniHome = function () {};
             function shows(os) {
-                var was = stage.dataset.os, moved = (os === "android") !== phones.on, high = stage.offsetHeight, set = function () {
-                    if (os === "android") return phones.open();
+                var was = stage.dataset.os, phone = !!sets[os], moved = phone !== phones.on, high = stage.offsetHeight, set = function () {
+                    if (phone) return phones.open(os);
                     if (phones.on) phones.close();
                     imgs.forEach(function (im) {
                         var own = im.dataset[os]; if (!own || im.dataset.shown === os) return;
@@ -1024,7 +1085,9 @@
                     var i = Math.max(0, current); current = -1; show(i);
                 };
                 stage.dataset.os = os;
-                if (!moved) return os === "android" ? undefined : set();
+                if (!moved && was === os) return phone ? undefined : set();
+                // (From one phone to another: the new ones come out where the others were.)
+                if (!moved && !phone) return set();
                 miniHome();
                 if (still || !looks.firstChild) return set();
                 var now = stage.offsetHeight;
@@ -1429,7 +1492,7 @@
             function loop(now) { frame(now); requestAnimationFrame(loop); }
 
             var ua = navigator.userAgent;
-            pick(/Android/.test(ua) ? "apk" : /Linux|X11/.test(ua) ? (/Ubuntu|Debian/.test(ua) ? "deb" : "appimage") : "windows", true);
+            pick(/iPhone|iPod/.test(ua) ? "ipa" : /Android/.test(ua) ? "apk" : /Linux|X11/.test(ua) ? (/Ubuntu|Debian/.test(ua) ? "deb" : "appimage") : "windows", true);
             shows(kinds[kind].os);
             if (still) { frame(performance.now()); document.addEventListener("click", function () { setTimeout(function () { frame(performance.now()); }, 0); }); window.addEventListener("load", function () { frame(performance.now()); }); }
             else requestAnimationFrame(loop);
